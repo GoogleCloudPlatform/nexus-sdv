@@ -75,7 +75,7 @@ because the vehicle gets its token there.
 
 This record uses two words for the components in the cloud:
 
-- A platform component is a component that the platform deploys and that connects to the hub: the nats-bigtable-connector, nexus-registry, auth-callout, the FleetView server and nexus-pubsub-consumer. Each has its own fixed NATS user in the hub configuration. It does not use the callout. The callout and the registry cannot use it, because they must connect before the callout can answer. The other four components  use fixed users in the hub configuration as today, but each gets its own user (ADR-004-5).
+- A platform component is a component that the platform deploys and that connects to the hub: the nats-bigtable-connector, nexus-registry, auth-callout, the FleetView server and nexus-pubsub-consumer. Each has its own fixed NATS user in the hub configuration. It does not use the callout. The callout and the registry cannot use it, because they must connect before the callout can answer. The other four components use fixed users in the hub configuration as today, but each gets its own user (ADR-004-5).
 - A cloud service is a service that registers topics in nexus-registry to exchange messages with vehicles. It connects through the callout with a Keycloak token. It runs in the cluster and connects to the hub on port 4222, with a certificate from the service CA (ADR-004-9).
 
 The callout issues exact subjects. It issues no wildcard on the topic token and none on the channel token. The Bridge subjects start with `pubsub` or `rpc`, so a topic cannot give a subject that another control owns. A list of reserved topic names is not necessary.
@@ -98,7 +98,6 @@ flowchart LR
 ```
 
 **Pros**
-
 - No subject beyond the grant.
 - The Bridge, the nexus-connectivity-agent, the SDK and the documents do not change.
 - A topic cannot collide with a platform subject, and no list of reserved names is necessary.
@@ -106,7 +105,6 @@ flowchart LR
 - The grant is a list of subjects for each VIN today (`grant/grant.go:24-27`).
 
 **Cons**
-
 - A change of grants changes the permissions of a connection. The callout reads the grants
   at each connection.
 - A client that is not a leaf must get a local leaf.
@@ -116,11 +114,9 @@ flowchart LR
 The callout issues `pubsub.<vin>.>` and `rpc.<vin>.>` to each vehicle.
 
 **Pros**
-
 - Simple, and no grant for each topic.
 
 **Cons**
-
 - A vehicle can use a topic that the registry did not grant.
 
 ### 3. The VIN as the last token: `<topic>.<vin>`
@@ -128,12 +124,10 @@ The callout issues `pubsub.<vin>.>` and `rpc.<vin>.>` to each vehicle.
 The subjects become `<topic>.<vin>` for pub/sub and `rpc.<channel>.<vin>` for RPC.
 
 **Pros**
-
 - The topic is the first token, so a subscription to one topic for all vehicles is
   `<topic>.*`.
 
 **Cons**
-
 - The Bridge, the nexus-connectivity-agent, the SDK, the documents and the test scripts
   change.
 - A topic named `telemetry` gives the Nexus telemetry subject `telemetry.<vin>`. A list of
@@ -146,11 +140,9 @@ The subjects become `<topic>.<vin>` for pub/sub and `rpc.<channel>.<vin>` for RP
 The Bridge subjects become `bridge.<topic>.<vin>` for pub/sub and `bridge.rpc.<channel>.<vin>` for RPC.
 
 **Pros**
-
 - A topic cannot collide with a platform subject, because all Bridge subjects start with `bridge`.
 
 **Cons**
-
 - The Bridge, the nexus-connectivity-agent, the SDK, the documents and the test scripts change.
 - Each subject has one more token.
 
