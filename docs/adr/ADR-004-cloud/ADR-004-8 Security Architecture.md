@@ -9,10 +9,7 @@
 
 ## Context and Problem Statement
 
-The security controls of the Nexus SDV backend are in different records: ADR-004-1 to ADR-004-7 and ADR-004-9. No record shows them as one design.
-
-Today the backend has three groups of clients: vehicles, platform operators and factory tools. New actors come in a subsequent stage: vehicle owners, external B2B systems and partner backends. The Nexus
-Bridge adds RPC subjects for vehicles (ADR-004-4).
+Today the backend has three groups of clients: vehicles, platform operators and factory tools. New actors come in a subsequent stage: vehicle owners, external B2B systems and partner backends. The Nexus Bridge adds RPC subjects for vehicles (ADR-004-4).
 
 This means that a reader cannot see which zones the platform has, which identity each actor uses and which control is at each boundary. It also means that a control that is only a plan can look like a control that is built.
 
@@ -88,13 +85,13 @@ person has read it.
 The platform has five trust anchors. With remote PKI, each is its own CA pool in CA
 Service (`iac/terraform/pki.tf:5-10`). No pool signs for a second purpose:
 
-| CA                   | Signs                                           | Trusted by                                                                   | Record                       |
-| -------------------- | ----------------------------------------------- | ---------------------------------------------------------------------------- | ---------------------------- |
-| Server CA            | The server certificates of the public endpoints | Vehicles and other clients                                                   | `iac/terraform/pki.tf:15-33` |
-| Factory CA           | The factory certificate of a vehicle            | registration                                                                 | ADR-004-4                    |
-| Registration CA      | The operational certificate of a vehicle        | Keycloak 8443, NATS 7422                                                     | ADR-004-4                    |
-| Service CA           | The certificate of each workload in the cluster | The services, NATS 4222, the L7 load balancer and the internal load balancer | ADR-004-9                    |
-| CA for factory tools | The client certificate of a factory tool        | L7 load balancer, path 4                                                     | ADR-004-1                    |
+| CA                   | Signs                                           | Trusted by                                                                   | Record    |
+| -------------------- | ----------------------------------------------- | ---------------------------------------------------------------------------- | --------- |
+| Server CA            | The server certificates of the public endpoints | Vehicles and other clients                                                   |           |
+| Factory CA           | The factory certificate of a vehicle            | registration                                                                 | ADR-004-4 |
+| Registration CA      | The operational certificate of a vehicle        | Keycloak 8443, NATS 7422                                                     | ADR-004-4 |
+| Service CA           | The certificate of each workload in the cluster | The services, NATS 4222, the L7 load balancer and the internal load balancer | ADR-004-9 |
+| CA for factory tools | The client certificate of a factory tool        | L7 load balancer, path 4                                                     | ADR-004-1 |
 
 Each row of the actor table is one boundary. An actor that passes two boundaries has one
 identity at each of them: the platform operator has a Google identity at the edge and a
