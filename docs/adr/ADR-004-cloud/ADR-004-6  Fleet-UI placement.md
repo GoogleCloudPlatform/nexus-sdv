@@ -85,14 +85,12 @@ flowchart LR
 ```
 
 **Pros**
-
 - No NATS credential in the browser and no new public port.
 - FleetView has the pattern for server-sent events in its code today.
 - vin-registry deploys without FleetView.
 - No dependency on the internal parts of Bigtable.
 
 **Cons**
-
 - FleetView gets the work of a core service: tests and a second replica.
 - The filter for each user is in the server of FleetView (ADR-004-7).
 
@@ -104,11 +102,9 @@ flowchart LR
 ```
 
 **Pros**
-
 - No server between the browser and NATS.
 
 **Cons**
-
 - Each browser user must have a NATS credential.
 - The hub must have one more public port.
 
@@ -117,11 +113,9 @@ flowchart LR
 FleetView reads Bigtable, owns the ACL database and its tables, and polls every 30 seconds.
 
 **Pros**
-
 - No work.
 
 **Cons**
-
 - No live data.
 - Two authorization models.
 - vin-registry waits for FleetView.
