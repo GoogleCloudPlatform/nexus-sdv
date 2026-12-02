@@ -45,7 +45,7 @@ This setup means that a pod in the cluster that an attacker controls can read th
 
 ## Decision Outcome
 
-Chosen option: **TLS in the applications, with certificates from cert-manager**. It is the only option that is known to include NATS, because NATS has TLS in its own protocol. It adds no proxy between the services, so the constraints of the May 2026 test do not apply.
+Chosen option: **TLS in the applications, with certificates from cert-manager**. It is the only option that is known to include NATS, because NATS has TLS in its own protocol. It adds no proxy between the services.
 
 | Part                   | Decision                                                                                                                                                                                                                                              |
 | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -62,9 +62,9 @@ mTLS gives the identity of the workload. The authorization stays in the applicat
 
 Keycloak is one of the servers. It gets a server certificate from the service CA for the calls from the cluster. NATS, Keycloak and registration then hold certificates from two CAs: one from the server CA for their public vehicle port, and one from the service CA for the traffic in the cluster (ADR-004-8).
 
-Option 2 (Linkerd) is the alternative. It gives mTLS without code changes, and it has its own proxy, not the proxy of the May 2026 test. Two facts are not known: if it operates on GKE Autopilot, and if it carries the NATS traffic. A test in a test environment answers the two questions. If the answers are yes, a new record can replace this one.
+Option 2 (Linkerd) is the alternative. It gives mTLS without code changes. Two facts are not known: if it operates on GKE Autopilot, and if it carries the NATS traffic. A test in a test environment answers the two questions. If the answers are yes, a new record can replace this one.
 
-Option 3, the managed Istio of Google in ambient mode, is the second candidate for the test. First find if it is available on GKE Autopilot.
+Option 3, the managed Istio of Google in ambient mode, is the second candidate for the test. Unknown: If it is available on GKE Autopilot.
 
 ## Considered Options
 
@@ -165,15 +165,12 @@ flowchart LR
 Ambient mode has no sidecar. A proxy on each node carries the traffic as TCP with mTLS. It does not use the protocol detection of the sidecar proxy for this layer.
 
 **Pros**
-
 - No sidecar in the pods.
 - NATS can possibly pass, because the node proxy does not wait for the client. Assumption,
   to test.
 
 **Cons**
-
-- The availability of ambient mode in the managed product on Autopilot is an assumption to
-  check.
+- The availability of ambient mode in the managed product on Autopilot is an assumption to check.
 - A node proxy uses node permissions that Autopilot limits. Assumption, to check.
 - For the small number of services a mesh is overkill
 
@@ -182,11 +179,9 @@ Ambient mode has no sidecar. A proxy on each node carries the traffic as TCP wit
 NetworkPolicy from ADR-004-2 is the only control.
 
 **Pros**
-
 - No work.
 
 **Cons**
-
 - No encryption and no workload identity.
 - A missing NetworkPolicy rule is the only thing between an attacker and the traffic.
 
