@@ -16,8 +16,7 @@ The Nexus SDV backend has ten components in two planes:
 - The data plane moves, stores and reads the vehicle data: the NATS hub, the
   nats-bigtable-connector, nexus-pubsub-consumer and FleetView.
 
-FleetView is a core component of Nexus SDV (ADR-004-6). The primary read path to
-the telemetry is BigQuery (ADR-004-7).
+FleetView is a core component of Nexus SDV (ADR-004-6).
 
 Today the boundaries between these components are not clear:
 
@@ -100,7 +99,7 @@ Rules for all components:
 - Which component reads the lifecycle state is not decided.. A read by registration is against driver 6. A read by the callout makes auth-callout a caller of vin-registry(ADR-004-2). What a reader does when vin-registry does not answer is also not decided.
 - Each platform component gets its own fixed NATS user. A cloud service connects through the callout. ADR-004-4 tells what the two words mean.
 - Keycloak owns the membership of users in groups. vin-registry owns which vehicle is in which group. FleetView reads `vehicle_groups` with its own read-only database user (ADR-004-6).
-- The registration chain from the factory to the first leaf link has seven requirements
+- The registration chain from the factory to the first leaf link has seven requirements.
 
 | Id  | Requirement                                                                                                          | Acceptance criterion                                                            |
 | --- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
@@ -130,7 +129,7 @@ flowchart LR
     end
     subgraph dp["Data plane"]
         HUB["NATS hub"] --> C["nats-bigtable-connector"] --> BT[("Bigtable")]
-        BT -.->|way not decided| BQ[("BigQuery<br/>primary read path")]
+        BT -.->|way not decided| BQ[("Bigtable<br/>primary read path")]
         FV["FleetView"] --> BQ
     end
     V["Vehicle"] -->|certificates| REG
