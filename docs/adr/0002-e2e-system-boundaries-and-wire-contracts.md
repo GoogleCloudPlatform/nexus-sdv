@@ -39,7 +39,7 @@ This enables dynamic onboarding, location transparency, tiered local/cloud fallb
 
 | Domain | Owns | Boundary Rule |
 | :--- | :--- | :--- |
-| **`sdv/` (Onboard Vehicle)** | Nexus Bridge APEX (`nexus-bridge`, `connectivity-agent`, `nats-server` leaf, `telemetry-client`) | One mTLS NATS leaf per VIN; interacts with AAOS SDV (`sdv_comms`, Telemetry Service, `AuthzPolicy`); never embeds GCP SDKs or Google identities. |
+| **`sdv/` (Onboard Vehicle)** | Nexus Bridge components (`nexus-bridge`, `connectivity-agent`, `nats-server` leaf, `telemetry-client`) | One mTLS NATS leaf per VIN; interacts with AAOS SDV (`sdv_comms`, Telemetry Service, `AuthzPolicy`); never embeds GCP SDKs or Google identities. |
 | **`cloud/` (Nexus Cloud on GCP)** | Enrollment/PKI (`factory-helper`, `registration`, `vin-registry`), auth (`Keycloak`, `auth-callout`), `NATS` hub, telemetry ingest (`nats-bigtable-connector` to Bigtable), `fleet-ui`, and `nexus-registry` (Phase 3) | Enforces per-VIN isolation and least-privilege GCP IAM; Bigtable remains the core telemetry write backbone. |
 | **`sdk/` (`sdk/rust/`, Phase 3)** | Unified cloud Rust SDK mirroring onboard AAOS SDV traits | Gives feature developers one programming model across vehicle and cloud; non-Rust external workloads integrate via `proto/` contracts. |
 | **`proto/` (Wire Contracts)** | Canonical Protobuf and VSIDL wire definitions | Sole cross-system schema dependency; zero duplicated `.proto` files in `sdv/`, `cloud/`, `sdk/`, or `iac/` (enforced in CI). |
@@ -49,7 +49,7 @@ This enables dynamic onboarding, location transparency, tiered local/cloud fallb
 flowchart LR
     subgraph Vehicle["Vehicle (AAOS SDV)"]
         Apps["AAOS SDV Bundles and Telemetry"]
-        Bridge["Nexus Bridge APEX (sdv/)"]
+        Bridge["Nexus Bridge components (sdv/)"]
     end
     subgraph Cloud["Nexus Cloud (cloud/ on GCP)"]
         Hub["NATS Hub and Auth Callout"]
@@ -82,7 +82,7 @@ CI validates VSIDL-to-Protobuf consistency before deployment.
 
 #### Discovery (Control Plane) vs. Runtime Routing (Data Plane)
 
-- **Discovery and grants (Control Plane):** Owned on the cloud by a dedicated **`cloud/nexus-registry`** service (catalog, leases, per-VIN and cohort grants) enforced by **`cloud/auth-callout`**. On the vehicle, AAOS SDV (`sdv_sd_agent`) owns local discovery while the Bridge APEX's `connectivity-agent` syncs allowed offers and cloud grants on `registry.<vin>.>`. A channel opens only when both the signed onboard AAOS policy and cloud registry allow it.
+- **Discovery and grants (Control Plane):** Owned on the cloud by a dedicated **`cloud/nexus-registry`** service (catalog, leases, per-VIN and cohort grants) enforced by **`cloud/auth-callout`**. On the vehicle, AAOS SDV (`sdv_sd_agent`) owns local discovery while `connectivity-agent` syncs allowed offers and cloud grants on `registry.<vin>.>`. A channel opens only when both the signed onboard AAOS policy and cloud registry allow it.
 - **Runtime routing (Data Plane):**
   - *Cloud-only services and A/B cohorts:* Nexus Bridge registers as a thin local proxy on `sdv_comms` for granted cloud endpoints so onboard clients remain unchanged. A/B version splitting and traffic shadowing execute on the cloud side behind stable `pubsub.<vin>.<topic>` / `rpc.<vin>.<channel>` subjects, avoiding onboard complexity and vehicle reconnect churn.
   - *Tiered workloads (small onboard + large cloud with offline fallback):* Kept **out of Nexus Bridge core**. On Android 17, an optional separate onboard routing bundle exposes the logical interface to unmodified clients and routes to Nexus Bridge when online or to the local fallback service when offline. If a future Android release adds native multi-provider failover in `sdv_comms`, that routing bundle can be retired without changing clients or cloud contracts.
