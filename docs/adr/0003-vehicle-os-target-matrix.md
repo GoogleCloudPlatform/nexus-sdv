@@ -2,8 +2,8 @@
 
 | Field | Value |
 | :--- | :--- |
-| **Status** | Proposed |
-| **Date** | 2026-12-08 |
+| **Status** | Accepted |
+| **Date** | 2026-12-14 |
 | **Deciders** | @timkl7, @fhaubner, @Karsten1987, @danielelhsvaltech |
 | **Related** | [ADR-0001](0001-repository-governance-and-language-policy.md), [ADR-0002](0002-e2e-system-boundaries-and-wire-contracts.md), PR #90 |
 

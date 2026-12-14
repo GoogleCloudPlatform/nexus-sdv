@@ -2,8 +2,8 @@
 
 | Field | Value |
 | :--- | :--- |
-| **Status** | Proposed |
-| **Date** | 2026-12-08 |
+| **Status** | Accepted |
+| **Date** | 2026-12-14 |
 | **Deciders** | @timkl7, @fhaubner, @Karsten1987, @danielelhsvaltech |
 | **Related** | [ADR-0001](0001-repository-governance-and-language-policy.md), [ADR-0003](0003-vehicle-os-target-matrix.md), PR #90, PR #92 |
 
@@ -24,7 +24,7 @@ Before restructuring `main` and graduating Nexus Bridge and cloud services, how 
 - **Fail-closed, dual-control security:** Every cross-boundary channel requires authorization on both the vehicle (signed AAOS policy) and the cloud (per-VIN NATS ACLs), with zero Google Cloud identities on vehicles.
 - **Zero schema or subject drift:** Maintain one schema source of truth (`/proto/`) and one collision-free NATS subject hierarchy across vehicle and cloud.
 - **Non-safety-critical (QM) cloud boundary:** Cloud-offloaded and tiered functions apply only to latency-tolerant, non-safety-critical workloads; safety-critical behavior must remain self-contained onboard.
-- **Works on released Android 17:** Deliver all capabilities on current AAOS SDV (Android 17) without depending on future Android OS changes.
+- **Works on released Android 17:** Deliver all capabilities on current AAOS SDV (Android 17).
 
 ## Decision Outcome
 
