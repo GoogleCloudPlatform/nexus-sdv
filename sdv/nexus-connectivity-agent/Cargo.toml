@@ -1,0 +1,49 @@
+# Copyright (c) 2026 Valtech Mobility, All Rights Reserved.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#         http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+[package]
+name = "nexus-connectivity-agent"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+base64 = "0.22"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "time"] }
+tonic = "0.12"
+tonic-reflection = "0.12"
+prost = "0.13"
+
+# TLS for the provisioning path. `ring` rather than `aws_lc_rs`: both are usable, but
+# aws-lc-sys builds a large C/assembly tree that expects a full cross toolchain, and this
+# binary is linked with a bare musl gcc rather than through `cross` the way
+# cloud/registration/server is (build.x86_64.sh:5).
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+rustls-pemfile = "2"
+rustls-pki-types = "1"
+# Key pair and certificate signing request. Same crate and major version the registration
+# server uses to read the CSR back, so both sides agree on the encoding by construction.
+rcgen = { version = "0.14", default-features = false, features = ["pem", "ring", "x509-parser"] }
+# Reads the common name out of the factory certificate — the same crate the server uses on
+# its side of that certificate.
+x509-parser = "0.18"
+
+[dev-dependencies]
+tempfile = "3"
+# Binds a socket before it connects, to make a real self-connected socket in a test.
+socket2 = "0.5"
+
+[build-dependencies]
+tonic-build = "0.12"

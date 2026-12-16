@@ -1,0 +1,71 @@
+# Copyright (c) 2026 Valtech Mobility, All Rights Reserved.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#         http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+{{- $name := required "name is required: the service's directory under samples/sdv/" .Values.name }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  labels: { app.kubernetes.io/name: {{ $name }}, app.kubernetes.io/part-of: workshop }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector:
+    matchLabels: { app.kubernetes.io/name: {{ $name }} }
+  template:
+    metadata:
+      labels: { app.kubernetes.io/name: {{ $name }}, app.kubernetes.io/part-of: workshop }
+      annotations:
+        cluster-autoscaler.kubernetes.io/safe-to-evict: "false"
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile: { type: RuntimeDefault }
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: kubernetes.io/arch
+                operator: In
+                values:
+                - {{ .Values.arch | default "arm64" }}
+              {{- if eq (.Values.arch | default "arm64") "arm64" }}
+              - key: cloud.google.com/compute-class
+                operator: In
+                values:
+                - autopilot-arm
+              {{- end }}
+      containers:
+        # No port and no readiness probe: a workshop service talks only to NATS and the
+        # registry, it serves nothing.
+        - name: {{ $name }}
+          image: "{{ .Values.image.repository }}/{{ $name }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          env:
+            - { name: REGISTRY_URL, value: {{ .Values.registryUrl | quote }} }
+            - { name: NATS_URL,     value: {{ .Values.nats.url | quote }} }
+            - { name: NATS_USER,    value: {{ .Values.nats.user | quote }} }
+            - { name: LOG_DETAIL,   value: {{ .Values.logDetail | quote }} }
+            - name: NATS_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: {{ .Values.nats.secret }}, key: NATS_PASSWORD }
+          resources: {{- toYaml .Values.resources | nindent 12 }}

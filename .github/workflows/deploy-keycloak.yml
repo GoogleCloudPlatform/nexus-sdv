@@ -1,3 +1,17 @@
+# Copyright (c) 2026 Valtech Mobility, All Rights Reserved.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#         http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 name: Deploy Keycloak service
 
 on:
@@ -220,15 +234,15 @@ jobs:
 
           # Create PKI directory structure and copy Server CA cert and key
           # (PKI dir is in .gitignore, so we must create it)
-          mkdir -p base-services/registration/pki/server-ca
-          cp temp-pki/server-ca-cert.pem base-services/registration/pki/server-ca/ca.crt.pem
-          cp temp-pki/server-ca-key.pem base-services/registration/pki/server-ca/ca.key.pem
+          mkdir -p cloud/registration/pki/server-ca
+          cp temp-pki/server-ca-cert.pem cloud/registration/pki/server-ca/ca.crt.pem
+          cp temp-pki/server-ca-key.pem cloud/registration/pki/server-ca/ca.key.pem
 
           echo "✓ Server CA downloaded and ready for signing"
 
       - name: Update certificate config and generate new cert for local PKI setup
         if: ${{ inputs.pki_strategy == 'local' }}
-        working-directory: base-services/registration/pki
+        working-directory: cloud/registration/pki
         run: |
           # Create directory structure for keycloak cert
           mkdir -p server-ca/keycloak
@@ -272,8 +286,8 @@ jobs:
           fi
 
           # Add new versions
-          gcloud secrets versions add KEYCLOAK_TLS_CRT --data-file="base-services/registration/pki/server-ca/keycloak/keycloak.crt.pem" --project="${{ vars.GCP_PROJECT_ID }}"
-          gcloud secrets versions add KEYCLOAK_TLS_KEY --data-file="base-services/registration/pki/server-ca/keycloak/keycloak.key.pem" --project="${{ vars.GCP_PROJECT_ID }}"
+          gcloud secrets versions add KEYCLOAK_TLS_CRT --data-file="cloud/registration/pki/server-ca/keycloak/keycloak.crt.pem" --project="${{ vars.GCP_PROJECT_ID }}"
+          gcloud secrets versions add KEYCLOAK_TLS_KEY --data-file="cloud/registration/pki/server-ca/keycloak/keycloak.key.pem" --project="${{ vars.GCP_PROJECT_ID }}"
 
       - name: Issue TLS Certs via GCP CAS for remote PKI setup
         if: ${{ inputs.pki_strategy == 'remote' }}

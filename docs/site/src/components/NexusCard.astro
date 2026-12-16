@@ -1,0 +1,76 @@
+---
+// src/components/NexusCard.astro
+const { title, iconPath } = Astro.props;
+---
+
+<div class="nexus-card">
+  <div class="card-header">
+    <div class="icon-box">
+      <img src={iconPath} alt={title} />
+    </div>
+    <h3>{title}</h3>
+  </div>
+  <div class="card-body">
+    <p><slot /></p>
+  </div>
+</div>
+
+<style>
+  .nexus-card {
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem;
+    background-color: var(--sl-color-bg-subtle); 
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.75rem;
+    height: 100%;
+    transition: all 0.2s ease-in-out;
+  }
+
+  .nexus-card:hover {
+    border-color: var(--sl-color-gray-3);
+    background-color: var(--sl-color-bg-elevated);
+    transform: translateY(-3px);
+    box-shadow: 0 10px 20px var(--sl-color-shadow);
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem; /* Mehr Abstand für die wuchtigeren Icons */
+    margin-bottom: 1.25rem;
+  }
+
+  .icon-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 60px;  /* Von 48px auf 60px erhöht */
+    height: 60px;
+    background-color: #7c3aed; 
+    border-radius: 14px; /* Etwas runder für die Größe */
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(124, 58, 237, 0.4);
+  }
+
+  .icon-box img {
+    width: 42px;  /* Von 30px auf 42px erhöht - das macht den Unterschied! */
+    height: 42px;
+    /* Falls die Icons noch schwarz sind, hier wieder aktivieren: */
+    filter: brightness(0) invert(1); 
+  }
+
+  h3 {
+    margin: 0 !important;
+    color: var(--sl-color-white) !important;
+    font-size: 1.4rem !important; /* Minimal größer passend zum Icon */
+    font-weight: 700 !important;
+  }
+
+  .card-body p {
+    margin: 0;
+    color: var(--sl-color-gray-3);
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+</style>

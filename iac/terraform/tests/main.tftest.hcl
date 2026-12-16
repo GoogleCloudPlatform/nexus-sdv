@@ -1,3 +1,17 @@
+// Copyright (c) 2026 Valtech Mobility, All Rights Reserved.
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//         http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
 
 
 variables {
@@ -5,9 +19,9 @@ variables {
   region                = "europe-west3"
   zone                  = "europe-west3-a"
   environment           = "sandbox"
-  repository            = "https://github.com/DE-Nexus-SDV/valtech-sdv-sandbox.git"
+  repository            = "https://github.com/GoogleCloudPlatform/nexus-sdv.git"
   deployment_suffix     = "test-suffix"
-  github_org            = "DE-Nexus-SDV"
+  github_org            = "GoogleCloudPlatform"
   keycloak_hostname     = "keycloak"
   nats_hostname         = "nats"
   registration_hostname = "registration"
@@ -62,8 +76,12 @@ run "test_terraform_plan" {
     error_message = "Bigtable Connector SA ID incorrect"
   }
   assert {
-    condition     = google_service_account.data_api_bigtable_connector.account_id == output.data_api_bigtable_connector_sa_id
-    error_message = "Data API Bigtable Connector SA ID incorrect"
+    condition     = google_service_account.fleet_ui_gsa.account_id == output.fleet_ui_sa_id
+    error_message = "FleetView SA ID incorrect"
+  }
+  assert {
+    condition     = google_service_account.vin_registry_gsa.account_id == output.vin_registry_sa_id
+    error_message = "VIN Registry SA ID incorrect"
   }
   assert {
     condition     = google_service_account.oidc-sa.account_id == output.oidc_sa_id

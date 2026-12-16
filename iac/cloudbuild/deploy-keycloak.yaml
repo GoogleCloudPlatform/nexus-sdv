@@ -1,3 +1,17 @@
+# Copyright (c) 2026 Valtech Mobility, All Rights Reserved.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#         http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 steps:
   # ============================================================================
   # 0. SETUP & AUTHENTICATION
@@ -87,8 +101,8 @@ steps:
 
         # Publish the server CA to the public bucket, where any client can fetch
         # it without a GCP credential. This is the anchor above every TLS
-        # endpoint the platform signs - Keycloak, Registration, the Data API,
-        # the sampler - so one object replaces one published certificate per
+        # endpoint the platform signs - Keycloak, Registration, the Data API -
+        # so one object replaces one published certificate per
         # endpoint, and it is the only form that works on both PKI strategies:
         # SERVER_CA_CERT exists only on the local path, while the remote one
         # keeps its root in Certificate Authority Service.
@@ -190,9 +204,9 @@ steps:
 
         # Create PKI directory structure and copy Server CA cert and key
         # (PKI dir is in .gitignore, so we must create it)
-        mkdir -p base-services/registration/pki/server-ca
-        cp temp-pki/server-ca-cert.pem base-services/registration/pki/server-ca/ca.crt.pem
-        cp temp-pki/server-ca-key.pem base-services/registration/pki/server-ca/ca.key.pem
+        mkdir -p cloud/registration/pki/server-ca
+        cp temp-pki/server-ca-cert.pem cloud/registration/pki/server-ca/ca.crt.pem
+        cp temp-pki/server-ca-key.pem cloud/registration/pki/server-ca/ca.key.pem
         
         echo "✓ Server CA downloaded and ready for signing"
     secretEnv: ['PKI_STRATEGY']
@@ -217,8 +231,8 @@ steps:
             exit 1
         fi
         
-        CA_DIR="base-services/registration/pki/server-ca"
-        TARGET_DIR="base-services/registration/pki/server-ca/keycloak"
+        CA_DIR="cloud/registration/pki/server-ca"
+        TARGET_DIR="cloud/registration/pki/server-ca/keycloak"
         
         mkdir -p $$TARGET_DIR
 
@@ -268,7 +282,7 @@ steps:
           gcloud secrets create KEYCLOAK_TLS_KEY --replication-policy="automatic" --project="$PROJECT_ID"
         fi
 
-        SOURCE_DIR="base-services/registration/pki/server-ca/keycloak"
+        SOURCE_DIR="cloud/registration/pki/server-ca/keycloak"
 
         gcloud secrets versions add KEYCLOAK_TLS_CRT --data-file="$$SOURCE_DIR/keycloak.crt.pem" --project="$PROJECT_ID"
 

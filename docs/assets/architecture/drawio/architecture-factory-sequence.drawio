@@ -1,0 +1,202 @@
+<mxfile host="app.diagrams.net" scale="1" border="0">
+  <diagram id="p-factory" name="Shared · Factory process">
+    <mxGraphModel dx="811" dy="451" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="f_factory" parent="1" style="rounded=0;absoluteArcSize=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#94A3B8;strokeWidth=1;dashed=1;dashPattern=3 3;" value="" vertex="1">
+          <mxGeometry height="300" width="660" x="10" y="58" as="geometry" />
+        </mxCell>
+        <mxCell id="f_factory_label" parent="1" style="text;html=1;whiteSpace=nowrap;fontSize=11;fontStyle=1;fontColor=#64748B;align=left;verticalAlign=middle;spacing=0;" value="Factory (OEM)" vertex="1">
+          <mxGeometry height="14" width="90" x="90" y="64" as="geometry" />
+        </mxCell>
+        <mxCell id="f_nexus" parent="1" style="rounded=0;absoluteArcSize=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#94A3B8;strokeWidth=1;dashed=1;dashPattern=3 3;opacity=45;textOpacity=60;" value="" vertex="1">
+          <mxGeometry height="370" width="180" x="900" y="58" as="geometry" />
+        </mxCell>
+        <mxCell id="f_nexus_label" parent="1" style="text;html=1;whiteSpace=nowrap;fontSize=11;fontStyle=1;fontColor=#64748B;align=left;verticalAlign=middle;spacing=0;opacity=45;textOpacity=60;" value="Nexus SDV instance" vertex="1">
+          <mxGeometry height="14" width="120" x="915" y="64" as="geometry" />
+        </mxCell>
+        <mxCell id="p_veh" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=nowrap;html=1;strokeWidth=1.3;fontSize=12;fontColor=#111827;align=center;verticalAlign=middle;spacing=6;spacingTop=0;spacingLeft=0;fillColor=#D9F2EC;strokeColor=#0F766E;" value="&lt;b&gt;Vehicle&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#374151&quot;&gt;device&lt;/span&gt;" vertex="1">
+          <mxGeometry height="46" width="140" x="10" as="geometry" />
+        </mxCell>
+        <mxCell id="p_fac" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=nowrap;html=1;strokeWidth=1.3;fontSize=12;fontColor=#111827;align=center;verticalAlign=middle;spacing=6;spacingTop=0;spacingLeft=0;fillColor=#FEF3C7;strokeColor=#B45309;" value="&lt;b&gt;Factory&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#374151&quot;&gt;production line&lt;/span&gt;" vertex="1">
+          <mxGeometry height="46" width="140" x="280" as="geometry" />
+        </mxCell>
+        <mxCell id="p_ca" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=nowrap;html=1;strokeWidth=1.3;fontSize=12;fontColor=#111827;align=center;verticalAlign=middle;spacing=6;spacingTop=0;spacingLeft=0;fillColor=#EDE9FE;strokeColor=#6D28D9;" value="&lt;b&gt;Factory CA&lt;/b&gt;" vertex="1">
+          <mxGeometry height="46" width="140" x="510" as="geometry" />
+        </mxCell>
+        <mxCell id="p_rs" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=nowrap;html=1;strokeWidth=1.3;fontSize=12;fontColor=#111827;align=center;verticalAlign=middle;spacing=6;spacingTop=0;spacingLeft=0;fillColor=#EDE9FE;strokeColor=#6D28D9;opacity=45;textOpacity=60;" value="&lt;b&gt;Registration server&lt;/b&gt;" vertex="1">
+          <mxGeometry height="46" width="140" x="940" as="geometry" />
+        </mxCell>
+        <mxCell id="life_veh" edge="1" parent="1" style="rounded=0;html=1;dashed=1;dashPattern=4 4;strokeColor=#9CA3AF;strokeWidth=1;endArrow=none;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="80" y="46" as="sourcePoint" />
+            <mxPoint x="80" y="440" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="life_fac" edge="1" parent="1" style="rounded=0;html=1;dashed=1;dashPattern=4 4;strokeColor=#9CA3AF;strokeWidth=1;endArrow=none;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="350" y="46" as="sourcePoint" />
+            <mxPoint x="350" y="440" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="life_ca" edge="1" parent="1" style="rounded=0;html=1;dashed=1;dashPattern=4 4;strokeColor=#9CA3AF;strokeWidth=1;endArrow=none;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="580" y="46" as="sourcePoint" />
+            <mxPoint x="580" y="440" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="life_rs" edge="1" parent="1" style="rounded=0;html=1;dashed=1;dashPattern=4 4;strokeColor=#9CA3AF;strokeWidth=1;endArrow=none;opacity=45;textOpacity=60;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1010" y="46" as="sourcePoint" />
+            <mxPoint x="1010" y="440" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="act_veh1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6B7280;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry height="34" width="8" x="76" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="n_csr" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=nowrap;html=1;fillColor=#FFFFFF;strokeColor=#4B5563;strokeWidth=1.3;fontSize=12;fontColor=#111827;align=center;verticalAlign=middle;spacing=6;spacingTop=0;spacingLeft=0;" value="&lt;span style=&quot;font-size:11px;color:#374151&quot;&gt;1. generates the key pair and the CSR&lt;br&gt;with the identity seed&lt;/span&gt;" vertex="1">
+          <mxGeometry height="36" width="236" x="98" y="88" as="geometry" />
+        </mxCell>
+        <mxCell id="k_csr" edge="1" parent="1" style="rounded=0;html=1;dashed=1;dashPattern=4 4;strokeColor=#9CA3AF;strokeWidth=1;endArrow=none;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="84" y="106" as="sourcePoint" />
+            <mxPoint x="98" y="106" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="act_veh2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6B7280;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry height="150" width="8" x="76" y="142" as="geometry" />
+        </mxCell>
+        <mxCell id="act_fac" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6B7280;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry height="150" width="8" x="346" y="142" as="geometry" />
+        </mxCell>
+        <mxCell id="m2" edge="1" parent="1" style="rounded=0;html=1;endArrow=block;endFill=1;endSize=7;strokeColor=#6D28D9;strokeWidth=1.6;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="84" y="154" as="sourcePoint" />
+            <mxPoint x="346" y="154" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l_m2" parent="1" style="text;html=1;whiteSpace=nowrap;fontSize=11;fontColor=#4B5563;align=center;verticalAlign=top;spacing=0;" value="2. CSR" vertex="1">
+          <mxGeometry height="14" width="262" x="84" y="139" as="geometry" />
+        </mxCell>
+        <mxCell id="act_ca" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6B7280;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry height="70" width="8" x="576" y="180" as="geometry" />
+        </mxCell>
+        <mxCell id="m3" edge="1" parent="1" style="rounded=0;html=1;endArrow=block;endFill=1;endSize=7;strokeColor=#6D28D9;strokeWidth=1.6;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="354" y="192" as="sourcePoint" />
+            <mxPoint x="576" y="192" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l_m3" parent="1" style="text;html=1;whiteSpace=nowrap;fontSize=11;fontColor=#4B5563;align=center;verticalAlign=top;spacing=0;" value="3. CSR to sign" vertex="1">
+          <mxGeometry height="14" width="222" x="354" y="177" as="geometry" />
+        </mxCell>
+        <mxCell id="m4" edge="1" parent="1" style="rounded=0;html=1;endArrow=block;endFill=1;endSize=7;strokeColor=#6D28D9;strokeWidth=1.6;dashed=1;dashPattern=6 4;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="576" y="236" as="sourcePoint" />
+            <mxPoint x="354" y="236" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l_m4" parent="1" style="text;html=1;whiteSpace=nowrap;fontSize=11;fontColor=#4B5563;align=center;verticalAlign=top;spacing=0;" value="4. factory certificate" vertex="1">
+          <mxGeometry height="14" width="222" x="354" y="221" as="geometry" />
+        </mxCell>
+        <mxCell id="m5" edge="1" parent="1" style="rounded=0;html=1;endArrow=block;endFill=1;endSize=7;strokeColor=#6D28D9;strokeWidth=1.6;dashed=1;dashPattern=6 4;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="346" y="278" as="sourcePoint" />
+            <mxPoint x="84" y="278" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l_m5" parent="1" style="text;html=1;whiteSpace=nowrap;fontSize=11;fontColor=#4B5563;align=center;verticalAlign=top;spacing=0;" value="5. install the factory certificate" vertex="1">
+          <mxGeometry height="14" width="262" x="84" y="263" as="geometry" />
+        </mxCell>
+        <mxCell id="n_key" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=nowrap;html=1;fillColor=#FFFFFF;strokeColor=#4B5563;strokeWidth=1.3;fontSize=12;fontColor=#111827;align=center;verticalAlign=middle;spacing=6;spacingTop=0;spacingLeft=0;" value="&lt;span style=&quot;font-size:11px;color:#374151&quot;&gt;private key stays on the vehicle&lt;/span&gt;" vertex="1">
+          <mxGeometry height="24" width="200" x="98" y="300" as="geometry" />
+        </mxCell>
+        <mxCell id="k_key" edge="1" parent="1" style="rounded=0;html=1;dashed=1;dashPattern=4 4;strokeColor=#9CA3AF;strokeWidth=1;endArrow=none;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="80" y="312" as="sourcePoint" />
+            <mxPoint x="98" y="312" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="act_ca2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6B7280;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry height="24" width="8" x="576" y="368" as="geometry" />
+        </mxCell>
+        <mxCell id="act_rs" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6B7280;strokeWidth=1;opacity=45;textOpacity=60;" value="" vertex="1">
+          <mxGeometry height="24" width="8" x="1006" y="368" as="geometry" />
+        </mxCell>
+        <mxCell id="m6" edge="1" parent="1" style="rounded=0;html=1;endArrow=block;endFill=1;endSize=7;strokeColor=#6D28D9;strokeWidth=1.6;dashed=1;dashPattern=6 4;opacity=45;textOpacity=60;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="584" y="380" as="sourcePoint" />
+            <mxPoint x="1006" y="380" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l_m6" parent="1" style="text;html=1;whiteSpace=nowrap;fontSize=11;fontColor=#4B5563;align=center;verticalAlign=top;spacing=0;opacity=45;textOpacity=60;" value="6. public certificate of the factory CA (once per instance)" vertex="1">
+          <mxGeometry height="14" width="422" x="584" y="365" as="geometry" />
+        </mxCell>
+        <mxCell id="act_veh3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6B7280;strokeWidth=1;opacity=45;textOpacity=60;" value="" vertex="1">
+          <mxGeometry height="24" width="8" x="76" y="408" as="geometry" />
+        </mxCell>
+        <mxCell id="act_rs2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6B7280;strokeWidth=1;opacity=45;textOpacity=60;" value="" vertex="1">
+          <mxGeometry height="24" width="8" x="1006" y="408" as="geometry" />
+        </mxCell>
+        <mxCell id="m7" edge="1" parent="1" style="rounded=0;html=1;endArrow=block;endFill=1;endSize=7;strokeColor=#6D28D9;strokeWidth=1.6;opacity=45;textOpacity=60;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="84" y="420" as="sourcePoint" />
+            <mxPoint x="1006" y="420" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l_m7" parent="1" style="text;html=1;whiteSpace=nowrap;fontSize=11;fontColor=#4B5563;align=center;verticalAlign=top;spacing=0;opacity=45;textOpacity=60;" value="CSR, mTLS (factory certificate): continues in Identity Management" vertex="1">
+          <mxGeometry height="14" width="922" x="84" y="405" as="geometry" />
+        </mxCell>
+        <mxCell id="sk_flow" parent="1" style="text;html=1;whiteSpace=nowrap;fontSize=11;fontColor=#4B5563;align=center;verticalAlign=top;spacing=0;align=left;" value="Flow" vertex="1">
+          <mxGeometry height="14" width="40" x="10" y="470" as="geometry" />
+        </mxCell>
+        <mxCell id="sk_req" edge="1" parent="1" style="rounded=0;html=1;endArrow=block;endFill=1;endSize=7;strokeColor=#6D28D9;strokeWidth=1.6;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="94" y="477" as="sourcePoint" />
+            <mxPoint x="130" y="477" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="sk_reql" parent="1" style="text;html=1;whiteSpace=nowrap;fontSize=11;fontColor=#4B5563;align=center;verticalAlign=top;spacing=0;align=left;" value="request" vertex="1">
+          <mxGeometry height="14" width="45" x="138" y="470" as="geometry" />
+        </mxCell>
+        <mxCell id="sk_rsp" edge="1" parent="1" style="rounded=0;html=1;endArrow=block;endFill=1;endSize=7;strokeColor=#6D28D9;strokeWidth=1.6;dashed=1;dashPattern=6 4;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="200" y="477" as="sourcePoint" />
+            <mxPoint x="236" y="477" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="sk_rspl" parent="1" style="text;html=1;whiteSpace=nowrap;fontSize=11;fontColor=#4B5563;align=center;verticalAlign=top;spacing=0;align=left;" value="response" vertex="1">
+          <mxGeometry height="14" width="50" x="244" y="470" as="geometry" />
+        </mxCell>
+        <mxCell id="sk_part" parent="1" style="text;html=1;whiteSpace=nowrap;fontSize=11;fontColor=#4B5563;align=center;verticalAlign=top;spacing=0;align=left;" value="Participants" vertex="1">
+          <mxGeometry height="14" width="70" x="10" y="492" as="geometry" />
+        </mxCell>
+        <mxCell id="sks_veh" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=4;html=1;strokeWidth=1.2;whiteSpace=wrap;fillColor=#D9F2EC;strokeColor=#0F766E;" value="" vertex="1">
+          <mxGeometry height="12" width="18" x="94" y="493" as="geometry" />
+        </mxCell>
+        <mxCell id="skl_veh" parent="1" style="text;html=1;whiteSpace=nowrap;fontSize=11;fontColor=#4B5563;align=center;verticalAlign=top;spacing=0;align=left;" value="vehicle" vertex="1">
+          <mxGeometry height="14" width="48" x="118" y="492" as="geometry" />
+        </mxCell>
+        <mxCell id="sks_fac" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=4;html=1;strokeWidth=1.2;whiteSpace=wrap;fillColor=#FEF3C7;strokeColor=#B45309;" value="" vertex="1">
+          <mxGeometry height="12" width="18" x="180" y="493" as="geometry" />
+        </mxCell>
+        <mxCell id="skl_fac" parent="1" style="text;html=1;whiteSpace=nowrap;fontSize=11;fontColor=#4B5563;align=center;verticalAlign=top;spacing=0;align=left;" value="factory" vertex="1">
+          <mxGeometry height="14" width="48" x="204" y="492" as="geometry" />
+        </mxCell>
+        <mxCell id="sks_idn" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=4;html=1;strokeWidth=1.2;whiteSpace=wrap;fillColor=#EDE9FE;strokeColor=#6D28D9;" value="" vertex="1">
+          <mxGeometry height="12" width="18" x="266" y="493" as="geometry" />
+        </mxCell>
+        <mxCell id="skl_idn" parent="1" style="text;html=1;whiteSpace=nowrap;fontSize=11;fontColor=#4B5563;align=center;verticalAlign=top;spacing=0;align=left;" value="identity" vertex="1">
+          <mxGeometry height="14" width="54" x="290" y="492" as="geometry" />
+        </mxCell>
+        <mxCell id="sks_nx" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=4;html=1;strokeWidth=1.2;whiteSpace=wrap;fillColor=#EDE9FE;strokeColor=#6D28D9;opacity=45;textOpacity=60;" value="" vertex="1">
+          <mxGeometry height="12" width="18" x="358" y="493" as="geometry" />
+        </mxCell>
+        <mxCell id="skl_nx" parent="1" style="text;html=1;whiteSpace=nowrap;fontSize=11;fontColor=#4B5563;align=center;verticalAlign=top;spacing=0;align=left;opacity=45;textOpacity=60;" value="Nexus SDV, next step" vertex="1">
+          <mxGeometry height="14" width="126" x="382" y="492" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

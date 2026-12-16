@@ -1,3 +1,17 @@
+# Copyright (c) 2026 Valtech Mobility, All Rights Reserved.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#         http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 steps:
   # ============================================================================
   # 0. SETUP & AUTHENTICATION
@@ -72,7 +86,7 @@ steps:
         docker buildx build \
           --platform linux/${_ARCH} \
           --build-arg DOCKER_HUB_MIRROR="$${IMAGE_REPO%/artifact-registry}/docker-hub" \
-          --file ./base-services/registration/server/Dockerfile \
+          --file ./cloud/registration/server/Dockerfile \
           --tag "$$TAG_SHA" \
           --tag "$$TAG_LATEST" \
           --cache-from "type=registry,ref=$$CACHE_TAG" \
@@ -180,16 +194,16 @@ steps:
         gcloud secrets versions access latest --secret="REGISTRATION_FACTORY_CA_KEY"  --project="$PROJECT_ID" > temp-pki/factory-ca-key.pem
 
         # Copy to PKI directory structure (config files from git, certs/keys from Secret Manager)
-        mkdir -p base-services/registration/pki/server-ca
-        mkdir -p base-services/registration/pki/registration-ca
-        mkdir -p base-services/registration/pki/factory-ca
+        mkdir -p cloud/registration/pki/server-ca
+        mkdir -p cloud/registration/pki/registration-ca
+        mkdir -p cloud/registration/pki/factory-ca
 
-        cp temp-pki/server-ca-cert.pem base-services/registration/pki/server-ca/ca.crt.pem
-        cp temp-pki/server-ca-key.pem base-services/registration/pki/server-ca/ca.key.pem
-        cp temp-pki/registration-ca-cert.pem base-services/registration/pki/registration-ca/ca.crt.pem
-        cp temp-pki/registration-ca-key.pem base-services/registration/pki/registration-ca/ca.key.pem
-        cp temp-pki/factory-ca-cert.pem base-services/registration/pki/factory-ca/ca.crt.pem
-        cp temp-pki/factory-ca-key.pem  base-services/registration/pki/factory-ca/ca.key.pem
+        cp temp-pki/server-ca-cert.pem cloud/registration/pki/server-ca/ca.crt.pem
+        cp temp-pki/server-ca-key.pem cloud/registration/pki/server-ca/ca.key.pem
+        cp temp-pki/registration-ca-cert.pem cloud/registration/pki/registration-ca/ca.crt.pem
+        cp temp-pki/registration-ca-key.pem cloud/registration/pki/registration-ca/ca.key.pem
+        cp temp-pki/factory-ca-cert.pem cloud/registration/pki/factory-ca/ca.crt.pem
+        cp temp-pki/factory-ca-key.pem  cloud/registration/pki/factory-ca/ca.key.pem
 
         echo "✓ CA certificates and keys downloaded and placed in PKI structure"
     secretEnv: [ 'PKI_STRATEGY' ]
@@ -212,7 +226,7 @@ steps:
             exit 1
         fi
         
-        PKI_DIR="base-services/registration/pki"
+        PKI_DIR="cloud/registration/pki"
         
         echo "Generating certificate for IP: $$REG_IP"
 
@@ -283,7 +297,7 @@ steps:
             --project="$PROJECT_ID"
         }
 
-        BASE_DIR="base-services/registration/pki"
+        BASE_DIR="cloud/registration/pki"
         
         add_secret_version "REGISTRATION_SERVER_TLS_CERT" "$$BASE_DIR/server-ca/registration/registration.crt.pem"
 

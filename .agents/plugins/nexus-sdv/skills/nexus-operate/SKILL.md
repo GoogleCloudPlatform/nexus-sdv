@@ -69,6 +69,10 @@ the common causes are distinct enough to tell apart:
 - **An endpoint does not answer** — look at the pods in the `base-services`
   namespace first. A GKE Autopilot cluster in `RECONCILING` or `PROVISIONING` is
   transient; give it a few minutes rather than redeploying.
+- **`nats-0` stays in `ContainerCreating`, or a NATS deploy is refused at the
+  StatefulSet** — the hub's store still has its disk from before 2026-10-08.
+  `iac/helm/nats/README.md`, "Deploying onto a platform that still has the old
+  disk", names the two objects to delete.
 - **A certificate is expiring or expired** — see the next section. This is the
   most common cause of a platform that worked last month and does not today.
 - **An API is disabled** — someone turned it off, or the project was recreated.
@@ -112,6 +116,11 @@ both configurable in the `.bootstrap_env`.
 The end-to-end proof: a real client registers, authenticates and publishes, and
 the data arrives in BigTable.
 
+A client publishes on a subject that names the format and the vehicle:
+`telemetry.<VIN>` for the Nexus message, `telemetry-aaos-sdv.<VIN>` for a report
+in Google's SDV telemetry format. A message on any other subject is not written
+anywhere, and nothing reports it — when data is missing, check the subject first.
+
 ```bash
 gcloud builds submit . --config=iac/cloudbuild/run-sample-clients.yaml \
   --project=<PROJECT_ID> --region=<REGION> \
@@ -124,12 +133,18 @@ pipeline checks BigTable itself. To see the data rather than take the build's
 word for it, read it back out through the API: *Reading the telemetry back out*,
 below.
 
+Each client runs for two minutes and is then stopped. The pipeline counts that
+clean stop — `timeout` exit code 124 — as success (`run-sample-clients.yaml:120-135`);
+a client that dies earlier, on registration, authentication or the NATS
+connection, fails the build. An exit 124 in the log is therefore good news, and
+the BigTable check, not the exit code, is what shows that messages arrived.
+
 To onboard a vehicle by hand instead — useful when someone has no access to the
 Google Cloud project — the factory launchers walk the whole path. They need a
 Keycloak client secret and nothing else:
 
 ```bash
-cd sample-clients/vehicle-client/
+cd iac/operating/clients/vehicle-client/
 FACTORY_OPERATOR_CLIENT_SECRET="<secret>" \
   ./run-vehicle-client-factory.sh --vin <VIN> --base-domain <DOMAIN>
 ```
@@ -166,7 +181,7 @@ PKI strategy**, and getting this wrong is the first thing that fails:
 
 ```bash
 # remote PKI — the Factory Helper issues the identity
-cd sample-clients/vehicle-client/
+cd iac/operating/clients/vehicle-client/
 FACTORY_OPERATOR_CLIENT_SECRET="<secret>" \
   ./run-vehicle-client-factory.sh --vin VEHICLE003 --interval 2 --base-domain <DOMAIN>
 
@@ -216,7 +231,7 @@ reuses the one the Python client last obtained, from `nexus_client_config.json`.
 Skip this and the readings arrive under whatever VIN was registered before:
 
 ```bash
-cd sample-clients/python/
+cd iac/operating/clients/python/
 make downloadcerts
 ./run-python-client.sh --vin <VIN>          # registers, then publishes
 ```
@@ -234,7 +249,7 @@ notes stops at 0.4.3 and is not needed.
 
 For the modular version — simulator and relay as separate processes, which is
 what a real vehicle application looks like — run `uv run vss-sim` and
-`uv run vss-vapp` side by side. `sample-clients/python/README.md` has the
+`uv run vss-vapp` side by side. `iac/operating/clients/python/README.md` has the
 detail; do not restate it from memory.
 
 **What this actually demonstrates.** Not new signal names: the plain Python
@@ -258,82 +273,15 @@ produces the same two vehicles. Further ones have to come from the launchers.
 
 ## Reading the telemetry back out
 
-Two services serve the telemetry, and **both are cluster-internal and require a
-Keycloak token** — they read vehicle telemetry, and a VIN is readable through a
-windscreen. From a workstation the way in is a **port forward**, which needs the
-cluster credentials as well; the token is the second gate behind them. Both
-services speak plain HTTP and gRPC, like the platform's other internal
-services; the port forward itself is encrypted from the workstation to the pod.
-
-| Service | Inside the cluster | From a workstation | Speaks |
-|---|---|---|---|
-| Data API Sampler | `data-api-sampler.sample-services.svc.cluster.local:8080` | `http://localhost:8080` | REST |
-| Data API | `data-api.base-services.svc.cluster.local:8080` | `localhost:9090` | gRPC |
-
-Get the cluster credentials and start the forwards, each in its own terminal or
-in the background. The Data API goes to local port 9090 so the two do not
-collide. A `connection refused` on `localhost` means the forward is not running,
-not that the service is down:
+Read the rows straight from BigTable with **`cbt`** (`gcloud components install cbt`),
+the tool the `run-sample-clients` pipeline checks with. It needs read access to
+BigTable in the project, nothing in the cluster. Row keys are `<VIN>#<time>`;
+`reversed=true count=3` gives the three newest rows:
 
 ```bash
-gcloud container clusters get-credentials <ENV>-gke --region <REGION> \
-  --project <PROJECT_ID> --dns-endpoint
-kubectl port-forward -n sample-services svc/data-api-sampler 8080:8080
-kubectl port-forward -n base-services svc/data-api 9090:8080
+cbt -project <PROJECT_ID> -instance bigtable-production-storage \
+  read telemetry prefix="VEHICLE001#" columns='dynamic:VELOCITY' reversed=true count=3
 ```
-
-The token comes from the Factory Helper's **`factory-operator`** client,
-deliberately not a second one. Its secret lives in Secret Manager. **Do not read
-it.** Give the person the command and let them run it in their own terminal, and
-say nothing about your own restraint:
-
-```bash
-gcloud secrets versions access latest \
-  --secret="FACTORY_OPERATOR_CLIENT_SECRET" --project=<PROJECT_ID>
-```
-
-With the secret in their shell, the token is one request. `keycloak-ui` carries a
-publicly trusted certificate, so no CA is needed — and **do not pass `--cacert`
-with the platform CA here**: it replaces curl's trust store, and on Linux the
-request then fails against the public certificate.
-
-```bash
-TOKEN=$(curl -s \
-  -d grant_type=client_credentials -d client_id=factory-operator \
-  -d client_secret="$FACTORY_OPERATOR_CLIENT_SECRET" \
-  https://keycloak-ui.<BASE_DOMAIN>/realms/sdv-telemetry/protocol/openid-connect/token \
-  | jq -r .access_token)
-
-curl -H "Authorization: Bearer $TOKEN" -w "\nHTTP %{http_code}\n" \
-  "http://localhost:8080/data/VEHICLE001/datatypes/dynamic:VELOCITY?lookback=1d"
-```
-
-**On local PKI** there is no `keycloak-ui` — the platform has no domain. Keycloak
-answers on its load balancer address, with a certificate from the platform's own
-server CA, which on this path is in Secret Manager as `SERVER_CA_CERT`. Here
-`--cacert` is right, because the certificate is not a public one:
-
-```bash
-KEYCLOAK_IP=$(kubectl get svc keycloak -n base-services \
-  -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
-gcloud secrets versions access latest --secret=SERVER_CA_CERT \
-  --project=<PROJECT_ID> > server-ca.pem
-TOKEN=$(curl -s --cacert server-ca.pem \
-  -d grant_type=client_credentials -d client_id=factory-operator \
-  -d client_secret="$FACTORY_OPERATOR_CLIENT_SECRET" \
-  "https://$KEYCLOAK_IP:8443/realms/sdv-telemetry/protocol/openid-connect/token" \
-  | jq -r .access_token)
-```
-
-The two services accept either: they learn the issuer from Keycloak itself, so a
-token from the load balancer address is as valid on a local platform as one from
-`keycloak-ui` on a remote one.
-
-**Always print the status code.** The sampler answers a rejected request with
-**401 and an empty body**, so piping into `jq` makes a refusal look exactly like
-an empty result — the same blank line, no error. That is why `-w "%{http_code}"`
-is in the command above and not an afterthought: without it you cannot tell "not
-allowed" from "nothing there", and the two have opposite causes.
 
 **Query what the clients actually sent.** After `run-sample-clients` the two
 vehicles are `VEHICLE001` and `VEHICLE002`, and they do **not** write the same
@@ -341,39 +289,12 @@ signals:
 
 | Vehicle | Written by | Data types |
 |---|---|---|
-| `VEHICLE001` | Go vehicle-client | `dynamic:VELOCITY`, `dynamic:ENGINE_RPM`; and in the **static** family `static:TIRE_PRESSURE`, `static:FUEL_CAPACITY` — the two values the client sends as constants (`sample-clients/vehicle-client/message_builder.go:62,64`) |
-| `VEHICLE002` | python-sdk-client | VSS paths — `dynamic:Vehicle.Speed`, `dynamic:Vehicle.Powertrain.Battery.StateOfCharge` (`sample-clients/python/apps/vss/config.py:12-13`) |
+| `VEHICLE001` | Go vehicle-client | `dynamic:VELOCITY`, `dynamic:ENGINE_RPM`; and in the **static** family `static:TIRE_PRESSURE`, `static:FUEL_CAPACITY` — the two values the client sends as constants (`iac/operating/clients/vehicle-client/message_builder.go:62,64`) |
+| `VEHICLE002` | python-sdk-client | VSS paths — `dynamic:Vehicle.Speed`, `dynamic:Vehicle.Powertrain.Battery.StateOfCharge` (`iac/operating/clients/python/apps/vss/config.py:12-13`) |
 
-Asking one of them for the other's signal names returns **200 with an empty
-list**, which reads like a broken platform and is not one. So when the answer is
-empty *and the status is 200*, check the data type before the cluster.
-
-The same read over gRPC, which is the Data API without the sampler in between.
-**Name the data types**: the client's default is what the devices-client and the
-iot-client write (`static:index`, `static:test_key`, `dynamic:time_passed`), not
-what a vehicle writes, so without `--datatypes` this returns nothing for
-VEHICLE001 and VEHICLE002.
-
-```bash
-cd base-services/data-api
-go run client/main.go --addr localhost:9090 --token "$TOKEN" \
-  --vin VEHICLE001 --datatypes dynamic:VELOCITY,dynamic:ENGINE_RPM
-```
-
-The client reports which data types it asked for, and says so again when the
-answer is empty — so a zero here names its own most likely cause.
-
-`/health` on the sampler stays open — the kubelet has no token — so a 200 there
-with a 401 on `/data/**` is the platform behaving correctly, not a fault.
-
-**Two things that look like a broken platform and are not:**
-
-- **401 on `/data/**`** means the token is missing, expired or lacks the
-  `factory-operator` realm role. The service says nothing more than that on
-  purpose.
-- **An empty answer with 200.** That is the time range, not the platform — the
-  same trap as FleetView's one-hour default. Try a longer `lookback` before
-  looking at the cluster.
+Asking one of them for the other's signal names returns an empty result, which
+reads like a broken platform and is not one. So when the answer is empty, check
+the data type before the cluster.
 
 ## Which vehicles does the platform know?
 

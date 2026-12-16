@@ -1,3 +1,17 @@
+# Copyright (c) 2026 Valtech Mobility, All Rights Reserved.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#         http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -5,12 +19,8 @@ metadata:
   namespace: base-services
 data:
   telemetry.proto: |-
-{{ .Files.Get "files/telemetry.proto" | indent 4 }}
+{{ required "copy proto/telemetry.proto into files/ before helm runs" (.Files.Get "files/telemetry.proto") | indent 4 }}
   metrics_report.proto: |-
-{{ .Files.Get "files/metrics_report.proto" | indent 4 }}
+{{ required "copy proto/metrics_report.proto into files/ before helm runs" (.Files.Get "files/metrics_report.proto") | indent 4 }}
   vehicle_telemetry.proto: |-
-{{ .Files.Get "files/vehicle_telemetry.proto" | indent 4 }}
-  aaos_vehicle_telemetry.proto: |-
-{{ .Files.Get "files/aaos_vehicle_telemetry.proto" | indent 4 }}
-  display_safety.proto: |-
-{{ .Files.Get "files/display_safety.proto" | indent 4 }}
+{{ required "copy proto/vehicle_telemetry.proto into files/ before helm runs" (.Files.Get "files/vehicle_telemetry.proto") | indent 4 }}

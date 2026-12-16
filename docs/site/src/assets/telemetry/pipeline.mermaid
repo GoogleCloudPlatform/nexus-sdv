@@ -1,0 +1,13 @@
+graph LR
+    A[Vehicle SDK<br/>Protobuf] --> B[NATS Messaging<br/>Broker]
+    B --> C[NATS-Bigtable<br/>Connector]
+    C --> D[Bigtable /<br/>Cloud 'ECU']
+
+    %% Styling im Nexus-Lila
+    style A fill:#f8fafc,stroke:#7c3aed,stroke-width:2px
+    style B fill:#f8fafc,stroke:#7c3aed,stroke-width:2px
+    style C fill:#f8fafc,stroke:#7c3aed,stroke-width:2px
+    style D fill:#f8fafc,stroke:#7c3aed,stroke-width:2px
+
+    %% Standard-Schriftfarbe
+    classDef default color:#1e293b,font-family:sans-serif;

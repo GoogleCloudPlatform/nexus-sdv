@@ -3,8 +3,8 @@
 
 # Node
 node_modules/
-sample-clients/data-web-client/.next/
-sample-clients/data-web-client/out/
+cloud/fleet-ui/.next/
+cloud/fleet-ui/out/
 
 # Python
 __pycache__/
@@ -17,9 +17,6 @@ target/
 
 # Go build artifacts
 vendor/
-
-# Test recordings
-sample-clients/telemetry-subscriber/recordings/
 
 # Certificates (fetched at deploy time)
 certificates/

@@ -1,3 +1,17 @@
+# Copyright (c) 2026 Valtech Mobility, All Rights Reserved.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#         http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 # =============================================================================
 # deploy-all.yaml — Parent orchestration build
 #
@@ -6,26 +20,53 @@
 #
 # Dependency graph:
 #
-#   deploy-external-secrets ────────────────┐
+#   create-namespaces
+#     └─ deploy-external-secrets ───────────┐
 #                                           ├─ deploy-external-dns (remote only) ─┐
 #                                           │                                     ├─ deploy-keycloak ──┐
 #                                           │                                     │    └─ build-push-nats-auth-callout
 #                                           │                                     │         └─ deploy-nats-auth-callout ──┐
-#                                           │                                     ├─ deploy-nats ──────────────────────────┼─ build-push-deploy-registration
-#                                           │                                     │    └─ deploy-nats-bigtable-connector
-#                                           │                                     └─ build-push-deploy-data-api
-#                                           │                                          └─ build-push-deploy-data-api-sampler
+#                                           │                                     └─ deploy-nats ──────────────────────────┴─ build-push-deploy-registration
+#                                           │                                          ├─ deploy-nats-bigtable-connector
+#                                           │                                          └─ build-push-deploy-nexus-registry
 #                                           └─ (all services depend on external-secrets for secret syncing)
 # =============================================================================
 
 steps:
+  # ===========================================================================
+  # WAVE 0 — The namespaces (blocks all other deployments)
+  #
+  # No chart owns a namespace: each helmfile says createNamespace, so a namespace
+  # used to appear with whichever release reached it first. deploy-nats writes a
+  # secret into base-services before its chart runs, and Keycloak starts in the
+  # same second — when NATS was faster the secret was never created and the pod
+  # never started (both fresh bootstraps of 2026-10-08). Creating them here fixes
+  # the order instead of leaving it to the race.
+  # ===========================================================================
+  - id: 'create-namespaces'
+    name: 'gcr.io/cloud-builders/gcloud@sha256:abcad906c9fa0dd063c4b6e570994f34024673486b17e9f4c99c720165e03ae5'
+    entrypoint: 'bash'
+    waitFor: ['-']
+    args:
+      - '-c'
+      - |
+        set -euo pipefail
+        CLUSTER=$$(gcloud secrets versions access latest --secret=GKE_CLUSTER_NAME --project=$PROJECT_ID)
+        gcloud container clusters get-credentials "$$CLUSTER" --region=${_REGION} --project=$PROJECT_ID
+        TOKEN=$$(gcloud auth print-access-token)
+        kubectl config set-credentials build-user --token="$${TOKEN}"
+        kubectl config set-context "$$(kubectl config current-context)" --user=build-user
+        for ns in base-services sample-services factory; do
+          kubectl create namespace "$$ns" --dry-run=client -o yaml | kubectl apply -f -
+        done
+
   # ===========================================================================
   # WAVE 0a — External Secrets Operator (blocks all other deployments)
   # ===========================================================================
   - id: 'deploy-external-secrets'
     name: 'gcr.io/cloud-builders/gcloud@sha256:abcad906c9fa0dd063c4b6e570994f34024673486b17e9f4c99c720165e03ae5'
     entrypoint: 'bash'
-    waitFor: ['-']
+    waitFor: ['create-namespaces']
     args:
       - '-c'
       - |
@@ -58,7 +99,7 @@ steps:
           --substitutions=^::^_ARCH=${_ARCH}::_PKI_STRATEGY=${_PKI_STRATEGY}::_BASE_DOMAIN=${_BASE_DOMAIN}::_HELM_ACTION=${_HELM_ACTION}
 
   # ===========================================================================
-  # WAVE 1 — Keycloak, NATS, Data API (parallel, all wait for external-dns)
+  # WAVE 1 — Keycloak, NATS (parallel, all wait for external-dns)
   # ===========================================================================
   - id: 'deploy-keycloak'
     name: 'gcr.io/cloud-builders/gcloud@sha256:abcad906c9fa0dd063c4b6e570994f34024673486b17e9f4c99c720165e03ae5'
@@ -116,26 +157,10 @@ steps:
           --region=${_REGION} \
           --substitutions=^::^_ARCH=${_ARCH}::_PKI_STRATEGY=${_PKI_STRATEGY}::_BASE_DOMAIN=${_BASE_DOMAIN}::_HELM_ACTION=${_HELM_ACTION}
 
-  - id: 'build-push-deploy-data-api'
-    name: 'gcr.io/cloud-builders/gcloud@sha256:abcad906c9fa0dd063c4b6e570994f34024673486b17e9f4c99c720165e03ae5'
-    entrypoint: 'bash'
-    # deploy-keycloak since #558: the Data API reads KEYCLOAK_JWK_B64,
-    # which that step writes, and refuses to serve without it.
-    waitFor: ['deploy-external-secrets', 'deploy-external-dns', 'deploy-keycloak']
-    args:
-      - '-c'
-      - |
-        echo "Building and deploying Data API..."
-        gcloud builds submit . \
-          --config=iac/cloudbuild/build-push-deploy-data-api.yaml \
-          --project=$PROJECT_ID \
-          --region=${_REGION} \
-          --substitutions=^::^_ARCH=${_ARCH}::_HELM_ACTION=${_HELM_ACTION}
-
   # ===========================================================================
   # WAVE 2 — Registration (needs Keycloak + NATS IPs)
   #          NATS Bigtable Connector (needs NATS)
-  #          Data API Sampler (needs Data API)
+  #          Web client (needs Keycloak)
   # ===========================================================================
   - id: 'build-push-deploy-registration'
     name: 'gcr.io/cloud-builders/gcloud@sha256:abcad906c9fa0dd063c4b6e570994f34024673486b17e9f4c99c720165e03ae5'
@@ -195,30 +220,31 @@ steps:
           --region=${_REGION} \
           --substitutions=^::^_ARCH=${_ARCH}::_HELM_ACTION=${_HELM_ACTION}
 
-  - id: 'build-push-deploy-data-api-sampler'
+  # The Cloud Service Registry writes the grants the callout reads. Without it a
+  # freshly installed hub asks for grants nobody can write. It logs in at NATS as
+  # a static user, so NATS is all it waits for.
+  - id: 'build-push-deploy-nexus-registry'
     name: 'gcr.io/cloud-builders/gcloud@sha256:abcad906c9fa0dd063c4b6e570994f34024673486b17e9f4c99c720165e03ae5'
     entrypoint: 'bash'
-    # deploy-keycloak since #558: the sampler needs the factory-operator
-    # client secret, which that step provisions.
-    waitFor: ['build-push-deploy-data-api', 'deploy-keycloak']
+    waitFor: ['deploy-nats']
     args:
       - '-c'
       - |
-        echo "Building and deploying Data API Sampler..."
+        echo "Building and deploying the Cloud Service Registry..."
         gcloud builds submit . \
-          --config=iac/cloudbuild/build-push-deploy-data-api-sampler.yaml \
+          --config=iac/cloudbuild/build-push-deploy-nexus-registry.yaml \
           --project=$PROJECT_ID \
           --region=${_REGION} \
-          --substitutions=^::^_ARCH=${_ARCH}::_HELM_ACTION=${_HELM_ACTION}
+          --substitutions=^::^_ARCH=${_ARCH}::_HELM_ACTION=${_HELM_ACTION}::_COMMIT_SHA=${_COMMIT_SHA}
 
   - id: 'build-push-deploy-web-client'
     name: 'gcr.io/cloud-builders/gcloud@sha256:abcad906c9fa0dd063c4b6e570994f34024673486b17e9f4c99c720165e03ae5'
     entrypoint: 'bash'
-    waitFor: ['build-push-deploy-data-api']
+    waitFor: ['deploy-external-secrets', 'deploy-external-dns', 'deploy-keycloak']
     args:
       - '-c'
       - |
-        echo "Building and deploying Data API Sampler..."
+        echo "Building and deploying the web client..."
         gcloud builds submit . \
           --config=iac/cloudbuild/build-push-deploy-data-web-client.yaml \
           --project=$PROJECT_ID \

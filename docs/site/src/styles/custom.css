@@ -1,0 +1,107 @@
+/**
+ * Copyright (c) 2026 Valtech Mobility, All Rights Reserved.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *         http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/* src/styles/custom.css */
+
+/* 1. Subtile Hintergrund-Textur für die Landing Page (Splash) */
+[data-template="splash"] {
+  background-image: 
+    radial-gradient(at 0% 0%, rgba(66, 133, 244, 0.15) 0, transparent 50%), 
+    radial-gradient(at 100% 100%, rgba(15, 157, 88, 0.1) 0, transparent 50%);
+}
+
+/* 2. Top-Leiste (Navbar) etwas mehr Tiefe geben */
+header {
+  border-bottom: 1px solid var(--sl-color-gray-5) !important;
+  background-color: rgba(var(--sl-color-bg-nav), 0.8) !important;
+  backdrop-filter: blur(8px);
+}
+
+/* 3. Hero-Bild Schatten für Tiefe */
+.hero img {
+  filter: drop-shadow(0 0 2rem rgba(66, 133, 244, 0.2));
+}
+
+/* Vergrößert das Logo im Header und hebt interne Sperren auf */
+header .site-title a {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+header .site-title img, 
+header .site-title svg {
+    height: 3.5rem !important; /* Hier kannst du den Wert erhöhen, z.B. 4rem */
+    width: auto !important;
+    max-height: none !important; /* Entfernt die Standard-Begrenzung */
+    flex-shrink: 0;
+}
+
+.nexus-grid {
+  display: grid !important;
+  grid-template-columns: 1fr !important;
+  gap: 1.5rem !important;
+  margin: 2.5rem auto !important;
+  max-width: 900px !important;
+  width: 100% !important;
+  
+  /* Zwingt alle Karten, exakt am oberen Rand der Zeile zu starten */
+  align-items: start !important; 
+}
+
+@media (min-width: 50rem) { 
+  .nexus-grid {
+    /* Definiert zwei exakt gleich große Spalten */
+    grid-template-columns: repeat(2, 1fr) !important; 
+  }
+}
+
+/* Verhindert, dass Starlight zusätzliche Abstände in die Karten injiziert */
+.nexus-grid > * {
+  margin-top: 0 !important;
+}
+
+/* Styling für Icons innerhalb von Überschriften */
+.inline-heading-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  background-color: #7c3aed; /* Dein Nexus-Lila */
+  border-radius: 6px;
+  vertical-align: middle;
+  margin-right: 0.75rem;
+  margin-top: -4px; /* Optische Korrektur zur Textlinie */
+}
+
+.inline-heading-icon img {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+/* Target unselected sidebar links on hover */
+sl-sidebar-state-persist a:not([aria-current="page"]):hover {
+  color: var(--sl-color-accent);
+  font-weight: bold;
+}
+
+/* Target collapsible category headers on hover */
+sl-sidebar-state-persist summary:hover .caret {
+  color: var(--sl-color-text-invert);
+  border-radius: 0.35rem;
+  background-color: var(--sl-color-accent);
+}

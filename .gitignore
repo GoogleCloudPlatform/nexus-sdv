@@ -59,7 +59,8 @@ terraform.rc
 !**/src/test/**/target/
 **/.gemini
 **/.specify
-**/.claude
+**/.claude/*
+**/.obsidian
 
 # Zed specific
 .zed/
@@ -92,14 +93,7 @@ go.work
 sample-services/mcp-servers/repairshop/.venv/
 sample-services/mcp-servers/remote-lock/.venv/
 
-# Ai Assistant
 .venv
-sample-services/ai_assistant/.env
-sample-services/ai_assistant/agent/__pycache__
-sample-services/ai_assistant/__pycache__
-
-# Data API
-base-services/data-api/api/
 
 # VHAL Simulator
 sample-services/vhal-simulator/telemetry
@@ -108,14 +102,14 @@ sample-services/vhal-simulator/telemetry
 sample-services/predictive-battery-maintenance/api
 
 # Python Client
-sample-clients/python/certificates
-sample-clients/python/proto
-sample-clients/python/nexus_client_config.json
-base-services/registration/pki/factory-ca/data
+iac/operating/clients/python/certificates
+iac/operating/clients/python/proto
+iac/operating/clients/python/nexus_client_config.json
+cloud/registration/pki/factory-ca/data
 
 #Binaries of the example clients
-sample-clients/vehicle-client/vehicle-client
-sample-clients/telemetry-subscriber/telemetry-subscriber
+iac/operating/clients/vehicle-client/vehicle-client
+cloud/auth-callout/auth-callout
 
 #Generated protobuf files
 **/*.pb.go
@@ -146,7 +140,6 @@ sample-clients/telemetry-subscriber/telemetry-subscriber
 # running the bootstrapping script or stored elsewhere
 **/.bootstrap_env*
 **/*.bootstrap_env
-/sample-services/ai_assistant/uv.lock
 **/*.srl
 **/*.backup
 **/*.ext
@@ -154,3 +147,23 @@ sample-clients/telemetry-subscriber/telemetry-subscriber
 # gh token for release
 set-gh-token-for-release-dae.sh
 tmp/**
+
+# Working directories of the superpowers plan tooling (ledgers, briefs) — scratch, never code
+.superpowers/
+
+# Workshop participants' cloud services, unpacked from the handover bucket (iac/helm/workshop-service).
+samples/sdv/*-service/
+
+# Harness files
+/.omp/
+
+# Skill residues & Docs
+/.executor/
+/docs/executor/
+
+# local context and knowledgebase
+/.local
+iac/helm/nats-bigtable-connector/files/*.proto
+
+# Installation-specific protection lists, loaded by nexus-policy.sh when present
+iac/operating/nexus-policy.local.sh

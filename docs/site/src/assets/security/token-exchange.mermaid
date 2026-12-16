@@ -1,0 +1,12 @@
+sequenceDiagram
+    autonumber
+    participant V as Vehicle
+    participant S as Nexus SDV
+
+    Note over V, S: Phase 1: Identity & Authentication
+    V->>S: Presents x.509 Certificate
+    S->>V: Issues JWT Access Token
+
+    Note over V, S: Phase 2: Authorization & Data Flow
+    V->>S: Presents JWT Token
+    S->>V: Grants NATS Access (NKey)

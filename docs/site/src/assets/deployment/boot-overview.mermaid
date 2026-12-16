@@ -1,0 +1,44 @@
+graph TD
+    %% -----------------------------------------------------------------------------
+    %% Subgraph 1: Local (Oben)
+    %% -----------------------------------------------------------------------------
+    subgraph Local["Local Operator Machine"]
+        Script["bootstrap-platform.sh"]
+        TF["Terraform"]
+    end
+
+    %% -----------------------------------------------------------------------------
+    %% Subgraph 2: Project (Unten)
+    %% -----------------------------------------------------------------------------
+    subgraph Project["GCP Project Infrastructure"]
+        CB["GCP Cloud Build"]
+        Infra["Core Infrastructure & Workloads"]
+    end
+
+    %% TRICK: Unsichtbare Verbindung erzwingt das Stapeln der Boxen
+    Local ~~~ Project
+
+    %% -----------------------------------------------------------------------------
+    %% Flow Definitions
+    %% -----------------------------------------------------------------------------
+    
+    %% Interner Flow Local
+    Script -->|controls| TF
+    
+    %% Dispatcher-Logik nach unten
+    Script -->|controls| CB
+    TF --->|provisions infrastructure| Infra
+    
+    %% Interner Flow Project
+    CB -->|provisions software| Infra
+
+    %% -----------------------------------------------------------------------------
+    %% Nexus Styling
+    %% -----------------------------------------------------------------------------
+    style Script fill:#f8fafc,stroke:#7c3aed,stroke-width:2px
+    style TF fill:#f8fafc,stroke:#7c3aed,stroke-width:2px
+    style CB fill:#f8fafc,stroke:#7c3aed,stroke-width:2px
+    style Infra fill:#f8fafc,stroke:#7c3aed,stroke-width:2px
+    
+    %% Standard-Schriftfarbe und Font
+    classDef default color:#1e293b,font-family:sans-serif;

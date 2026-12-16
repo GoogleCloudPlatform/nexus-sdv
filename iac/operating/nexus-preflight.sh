@@ -1,4 +1,18 @@
 #!/bin/bash
+# Copyright (c) 2026 Valtech Mobility, All Rights Reserved.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#         http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 # ==============================================================================
 # Nexus Preflight — can a Nexus platform be bootstrapped into this project?
 #
@@ -324,6 +338,24 @@ if [ "$LAST_STATUS" = ok ]; then
     fi
 else
     result UNKNOWN "no leftover secrets" "could not list secrets ($LAST_STATUS)"
+fi
+
+# A deleted cluster leaves the disks of its volume claims behind. They do not get
+# in a bootstrap's way, so this never blocks — but a project holding them is not
+# empty, and each one is billed until someone deletes it.
+g compute disks list --project="$PROJECT" --filter="labels.goog-k8s-cluster-name:* AND -users:*" --format="value(name,zone.basename(),labels.goog-k8s-cluster-name)"
+if [ "$LAST_STATUS" = ok ]; then
+    # gcloud warns on stderr when no disk at all has a users field; g merges it in.
+    DISK_ROWS=$(grep -v '^WARNING' <<<"$G_OUT" || true)
+    DISKS=$(grep -c . <<<"$DISK_ROWS" || true)
+    if [ "${DISKS:-0}" -eq 0 ]; then
+        result OK "no leftover disks" "none"
+    else
+        FROM=$(awk '{print $3}' <<<"$DISK_ROWS" | sort -u | paste -sd, -)
+        result WARN "no leftover disks" "${DISKS} unattached, from: ${FROM} — an earlier teardown left them. Delete each with: gcloud compute disks delete NAME --zone ZONE --project $PROJECT"
+    fi
+else
+    result UNKNOWN "no leftover disks" "could not list disks ($LAST_STATUS)"
 fi
 
 # Terraform keeps one state per project, and every bootstrap migrates it from the

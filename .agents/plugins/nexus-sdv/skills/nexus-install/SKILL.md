@@ -174,6 +174,13 @@ Three rules that are not obvious and each cost a whole run:
 - **`ENV` must be short, lowercase and alphanumeric.** It prefixes the cluster,
   the network and the database.
 
+The pipelines do not read this file from the repository. They read the copy in
+Cloud Storage that `_BOOTSTRAP_ENV_GCS_PATH` names, and the bootstrap uploads the
+updated file back when it finishes (`iac/cloudbuild/bootstrap-platform.yaml:46`
+and `:91`); the teardown starts from that copy too
+(`iac/cloudbuild/teardown-platform.yaml:43`). The copy in Cloud Storage is the
+truth: an edit to a local file after the upload changes nothing for the next run.
+
 ### Filling `EXISTING_*` in a fresh file
 
 **With `remote` PKI, look the DNS zone up before you write anything.** A project
@@ -367,6 +374,13 @@ The bootstrap ends by submitting a **separate** health-check build. The summary
 is therefore *not* in the bootstrap log — that log only prints a link to the
 child build. Follow the link, or look in **Cloud Build → History**.
 
+The services work the same way. `deploy-all.yaml`, which the bootstrap runs, does
+not deploy them itself; it submits one child build per service
+(`iac/cloudbuild/deploy-*.yaml` and `build-push-deploy-*.yaml`), so a failure is
+named by the build that failed.
+Any child can be submitted on its own, with the substitutions `deploy-all.yaml`
+passes it, for a partial redeploy.
+
 ```
 ENVIRONMENT                      PASS   WARN   FAIL
 my-environment                     41      0      0
@@ -454,6 +468,10 @@ What a finished teardown looks like:
   the secret step did not finish. Offer to clear them, as described in step 1;
   a bootstrap reuses any secret that already has a version, private keys
   included
+- **no leftover disks** — the teardown deletes the disk of the NATS store after
+  the cluster is gone. A warning names the clusters the disks came from; they
+  do not get in a bootstrap's way, but they are billed until deleted, and the
+  warning gives the command
 
 Two things survive on purpose and are not faults: **the Cloud Build triggers**,
 because recreating them needs a browser sign-in, and **the DNS zone** where it

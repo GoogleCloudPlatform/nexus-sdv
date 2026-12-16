@@ -8,10 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Security Policy** (`SECURITY.md`): how to report a vulnerability, supported versions, scope, the reference deployment defaults and operator responsibilities.
 
 ### Changed
 
 ### Removed
+- **Data API Sampler** (`sample-services/data-api-sampler`): removed together with its Helm chart and Cloud Build pipeline. The Data API remains available over gRPC, and `trip_analyzer` is the remaining service example.
 
 ## [1.2.2] - 2026-10-07
 

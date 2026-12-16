@@ -1,0 +1,46 @@
+# Phase 1 layout of ADR-0001, with ADR-0002 to ADR-0005 treated as decided.
+# One step is one pull request. Run with restructure.sh.
+
+# Never rewritten and never reported:
+# the changelog records history; this folder names the old paths on purpose.
+exclude docs/changelog.md
+exclude iac/restructure
+
+# 1. Components that ADR-0001 retires, and the telemetry-subscriber
+remove-retired rm base-services/data-converter
+remove-retired rm iac/helm/data-converter
+remove-retired rm sample-clients/devices
+remove-retired rm sample-clients/iot-client
+remove-retired rm sample-clients/telemetry-subscriber
+
+# 2. cloud/: the GCP services (ADR-0001), FleetView as cloud/fleet-ui (ADR-0004)
+cloud mv base-services cloud
+cloud mv sample-clients/data-web-client cloud/fleet-ui
+
+# 3. samples/: reference workloads (ADR-0001); trip-analyzer is not deployed
+samples mv sample-services/trip_analyzer samples/trip-analyzer
+samples mv sample-services/README.md samples/README.md
+
+# 4. iac/operating/clients/: the test clients become operating tools (#628 WP6)
+operating mv sample-clients/python iac/operating/clients/python
+operating mv sample-clients/vehicle-client iac/operating/clients/vehicle-client
+operating mv sample-clients/generate-factory-cert.sh iac/operating/clients/generate-factory-cert.sh
+operating mv sample-clients/generate-factory-cert-gcp.sh iac/operating/clients/generate-factory-cert-gcp.sh
+operating mv sample-clients/generate-leaf-node-cert.sh iac/operating/clients/generate-leaf-node-cert.sh
+operating mv sample-clients/generate-leaf-node-cert-gcp.sh iac/operating/clients/generate-leaf-node-cert-gcp.sh
+operating mv sample-clients/README.md iac/operating/clients/README.md
+
+# 5. The Data API leaves the platform (#628; the trip-analyzer keeps its own copy of the schema)
+data-api rm cloud/data-api
+data-api rm iac/helm/data-api
+data-api rm iac/helm/helmfile.d/data-api.yaml.gotmpl
+data-api rm iac/cloudbuild/build-push-deploy-data-api.yaml
+data-api rm .github/workflows/build-push-deploy-data-api.yml
+data-api rm proto/data-api.proto
+
+# 6. proto/ is the only source: unused schemas go, no component keeps a copy (#628 WP4)
+proto rm proto/carla_simulation_report.proto
+proto rm proto/aaos_vehicle_telemetry.proto
+proto rm proto/display_safety.proto
+proto rm iac/helm/nats-bigtable-connector/files
+proto rm cloud/nexus-pubsub-consumer/proto

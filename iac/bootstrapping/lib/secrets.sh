@@ -1,4 +1,18 @@
 #!/bin/bash
+# Copyright (c) 2026 Valtech Mobility, All Rights Reserved.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#         http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 # ==============================================================================
 # Nexus SDV Bootstrapping — Shared Secret Library
 #
@@ -43,7 +57,8 @@ add_secret() {
 configure_secrets() {
     add_secret "KEYCLOAK_GCP_SERVICE_ACCOUNT" "keycloak-gsa@${GCP_PROJECT_ID}.iam.gserviceaccount.com"
     add_secret "BIGTABLE_CONNECTOR_GCP_SERVICE_ACCOUNT" "bigtable-connector@${GCP_PROJECT_ID}.iam.gserviceaccount.com"
-    add_secret "DATA_API_BIGTABLE_CONNECTOR_GCP_SERVICE_ACCOUNT" "data-api-bigtable-connector@${GCP_PROJECT_ID}.iam.gserviceaccount.com"
+    add_secret "FLEET_UI_GCP_SERVICE_ACCOUNT" "fleet-ui-gsa@${GCP_PROJECT_ID}.iam.gserviceaccount.com"
+    add_secret "VIN_REGISTRY_GCP_SERVICE_ACCOUNT" "vin-registry-gsa@${GCP_PROJECT_ID}.iam.gserviceaccount.com"
     add_secret "EXTERNAL_SECRETS_OPERATOR_GCP_SERVICE_ACCOUNT" "external-secrets-gsa@${GCP_PROJECT_ID}.iam.gserviceaccount.com"
     add_secret "KEYCLOAK_DB_PASSWORD" "${KEYCLOAK_DB_PASSWORD}"
     add_secret "KEYCLOAK_ADMIN_PASSWORD" "$(openssl rand -base64 32)"
@@ -55,6 +70,10 @@ configure_secrets() {
     add_secret "NATS_SERVER_PASSWORD" "$(openssl rand -hex 32)"
     add_secret "NATS_AUTH_CALLOUT_PASSWORD" "$(openssl rand -hex 32)"
     add_secret "NATS_CONNECTOR_PASSWORD" "$(openssl rand -hex 32)"
+    # Increment 2.2: the auth-callout reads per-vehicle grants as grant-reader; the registry
+    # (and, until it exists, the operator writing grants by hand) is nexus-registry.
+    add_secret "NATS_GRANT_READER_PASSWORD" "$(openssl rand -hex 32)"
+    add_secret "NATS_REGISTRY_PASSWORD" "$(openssl rand -hex 32)"
     add_secret "KEYCLOAK_INSTANCE_CON_SQL_PROXY" "${GCP_PROJECT_ID}:${GCP_REGION}:cloud-sql-${ENV}"
     add_secret "IMAGE_REPO" "${GCP_REGION}-docker.pkg.dev/${GCP_PROJECT_ID}/artifact-registry"
 
@@ -255,8 +274,8 @@ initialize_pki_remote() {
 
 initialize_pki() {
     log_info "Initializing PKI ($PKI_STRATEGY)..."
-    PKI_DIR="./base-services/registration/pki"
-    PYTHON_CERTS_DIR="./base-services/registration/python/certificates"
+    PKI_DIR="./cloud/registration/pki"
+    PYTHON_CERTS_DIR="./cloud/registration/python/certificates"
 
     rm -rf "$PKI_DIR/server-ca" "$PKI_DIR/factory-ca" "$PKI_DIR/registration-ca"
     mkdir -p "$PKI_DIR/server-ca/keycloak" "$PKI_DIR/server-ca/registration" \
@@ -357,13 +376,16 @@ delete_gcp_secrets() {
         "EXTERNAL_SECRETS_OPERATOR_GCP_SERVICE_ACCOUNT"
         "KEYCLOAK_GCP_SERVICE_ACCOUNT"
         "BIGTABLE_CONNECTOR_GCP_SERVICE_ACCOUNT"
-        "DATA_API_BIGTABLE_CONNECTOR_GCP_SERVICE_ACCOUNT"
+        "FLEET_UI_GCP_SERVICE_ACCOUNT"
+        "VIN_REGISTRY_GCP_SERVICE_ACCOUNT"
         "KEYCLOAK_DB_PASSWORD"
         "KEYCLOAK_ADMIN_PASSWORD"
         "NATS_SERVER_USER"
         "NATS_SERVER_PASSWORD"
         "NATS_AUTH_CALLOUT_PASSWORD"  # Service user for nats-auth-callout pod
         "NATS_CONNECTOR_PASSWORD"  # Restricted connector user for BigTable connector (read-only telemetry access)
+        "NATS_GRANT_READER_PASSWORD"  # Increment 2.2: the auth-callout's read-only access to the grant store
+        "NATS_REGISTRY_PASSWORD"  # Increment 2.2: the Cloud Service Registry
         "KEYCLOAK_INSTANCE_CON_SQL_PROXY"
         "IMAGE_REPO"
         "JWT_ACC_SIGNING_KEY"

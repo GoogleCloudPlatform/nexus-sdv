@@ -1,0 +1,64 @@
+<mxfile host="localhost">
+  <diagram id="sgafjvmm-98y0" name="Shared · Beyond the platform">
+    <mxGraphModel dx="1354" dy="825" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="z_del" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#6B7280;strokeWidth=1.3;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;fontSize=14;fontStyle=1;fontColor=#111827;" value="Delivery and operation" vertex="1">
+          <mxGeometry height="240" width="232" as="geometry" />
+        </mxCell>
+        <mxCell id="z_sec" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#6B7280;strokeWidth=1.3;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;fontSize=14;fontStyle=1;fontColor=#111827;" value="Platform security" vertex="1">
+          <mxGeometry height="176" width="280" x="264" as="geometry" />
+        </mxCell>
+        <mxCell id="z_smp" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=12;fillColor=#FAFAFA;strokeColor=#6B7280;strokeWidth=1.3;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;fontSize=14;fontStyle=1;fontColor=#111827;whiteSpace=wrap;html=1;" value="Services" vertex="1">
+          <mxGeometry height="112" width="208" x="576" as="geometry" />
+        </mxCell>
+        <mxCell id="d_iac" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#F3F4F6;strokeColor=#4B5563;strokeWidth=1.3;fontSize=13;fontColor=#111827;align=center;verticalAlign=middle;spacing=6;spacingTop=0;spacingLeft=0;" value="&lt;b&gt;Infrastructure as code&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#374151&quot;&gt;Terraform, Helm, Cloud Build&lt;/span&gt;" vertex="1">
+          <mxGeometry height="52" width="208" x="12" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="d_ops" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#F3F4F6;strokeColor=#4B5563;strokeWidth=1.3;fontSize=13;fontColor=#111827;align=center;verticalAlign=middle;spacing=6;spacingTop=0;spacingLeft=0;" value="&lt;b&gt;Operating tools&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#374151&quot;&gt;preflight, certificate status,&lt;br&gt;test matrix&lt;/span&gt;" vertex="1">
+          <mxGeometry height="60" width="208" x="12" y="104" as="geometry" />
+        </mxCell>
+        <mxCell id="d_skl" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#F3F4F6;strokeColor=#4B5563;strokeWidth=1.3;fontSize=13;fontColor=#111827;align=center;verticalAlign=middle;spacing=6;spacingTop=0;spacingLeft=0;" value="&lt;b&gt;Agentic skills&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#374151&quot;&gt;install, operate&lt;/span&gt;" vertex="1">
+          <mxGeometry height="52" width="208" x="12" y="176" as="geometry" />
+        </mxCell>
+        <mxCell id="s_ca" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#EDE9FE;strokeColor=#6D28D9;strokeWidth=1.3;fontSize=13;fontColor=#111827;align=center;verticalAlign=middle;spacing=6;spacingTop=0;spacingLeft=0;" value="&lt;b&gt;Server CA&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#374151&quot;&gt;platform TLS&lt;/span&gt;" vertex="1">
+          <mxGeometry height="52" width="124" x="276" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="s_sm" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#EDE9FE;strokeColor=#6D28D9;strokeWidth=1.3;fontSize=13;fontColor=#111827;align=center;verticalAlign=middle;spacing=6;spacingTop=0;spacingLeft=0;" value="&lt;b&gt;Secret Manager&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#374151&quot;&gt;service secrets&lt;/span&gt;" vertex="1">
+          <mxGeometry height="52" width="124" x="408" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="s_iam" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#EDE9FE;strokeColor=#6D28D9;strokeWidth=1.3;fontSize=13;fontColor=#111827;align=center;verticalAlign=middle;spacing=6;spacingTop=0;spacingLeft=0;" value="&lt;b&gt;IAM and workload identity&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#374151&quot;&gt;service accounts&lt;/span&gt;" vertex="1">
+          <mxGeometry height="52" width="124" x="276" y="104" as="geometry" />
+        </mxCell>
+        <mxCell id="s_net" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#EDE9FE;strokeColor=#6D28D9;strokeWidth=1.3;fontSize=13;fontColor=#111827;align=center;verticalAlign=middle;spacing=6;spacingTop=0;spacingLeft=0;" value="&lt;b&gt;Network boundary&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#374151&quot;&gt;VPC, private nodes&lt;/span&gt;" vertex="1">
+          <mxGeometry height="52" width="124" x="408" y="104" as="geometry" />
+        </mxCell>
+        <mxCell id="lg_t" parent="1" style="text;fontSize=11;fontColor=#4B5563;align=left;verticalAlign=middle;spacing=0;fontStyle=1;whiteSpace=wrap;html=1;" value="Legend" vertex="1">
+          <mxGeometry height="14" width="60" y="268" as="geometry" />
+        </mxCell>
+        <mxCell id="lg_d" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=4;html=1;fillColor=#F3F4F6;strokeColor=#4B5563;strokeWidth=1.2;whiteSpace=wrap;" value="" vertex="1">
+          <mxGeometry height="12" width="18" x="72" y="269" as="geometry" />
+        </mxCell>
+        <mxCell id="lg_dl" parent="1" style="text;html=1;whiteSpace=wrap;fontSize=11;fontColor=#4B5563;align=left;verticalAlign=middle;spacing=0;" value="delivery" vertex="1">
+          <mxGeometry height="14" width="46" x="96" y="268" as="geometry" />
+        </mxCell>
+        <mxCell id="lg_s" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=4;html=1;fillColor=#EDE9FE;strokeColor=#6D28D9;strokeWidth=1.2;whiteSpace=wrap;" value="" vertex="1">
+          <mxGeometry height="12" width="18" x="156" y="269" as="geometry" />
+        </mxCell>
+        <mxCell id="lg_sl" parent="1" style="text;html=1;whiteSpace=wrap;fontSize=11;fontColor=#4B5563;align=left;verticalAlign=middle;spacing=0;" value="identity / security" vertex="1">
+          <mxGeometry height="14" width="86" x="180" y="268" as="geometry" />
+        </mxCell>
+        <mxCell id="lg_p" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=4;html=1;fillColor=#FCE7F3;strokeColor=#BE185D;strokeWidth=1.2;whiteSpace=wrap;" value="" vertex="1">
+          <mxGeometry height="12" width="18" x="280" y="269" as="geometry" />
+        </mxCell>
+        <mxCell id="lg_pl" parent="1" style="text;fontSize=11;fontColor=#4B5563;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;html=1;" value="services" vertex="1">
+          <mxGeometry height="14" width="96" x="304" y="268" as="geometry" />
+        </mxCell>
+        <mxCell id="p_messages" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;fillColor=#FCE7F3;strokeColor=#BE185D;strokeWidth=1.3;fontSize=13;fontColor=#111827;align=center;verticalAlign=middle;spacing=6;spacingTop=0;spacingLeft=0;whiteSpace=wrap;html=1;" value="&lt;b&gt;Message definitions&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#374151&quot;&gt;shared data formats&lt;/span&gt;" vertex="1">
+          <mxGeometry height="52" width="184" x="588" y="40" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

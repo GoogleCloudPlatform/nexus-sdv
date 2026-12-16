@@ -1,0 +1,97 @@
+---
+title: Architecture & Core Concepts
+description: The Nexus SDV platform architecture, from the vehicle to the cloud and back.
+---
+
+import NexusCard from '../../../components/NexusCard.astro';
+
+Nexus SDV is a **connected-vehicle reference implementation** for Android Automotive OS (AAOS) and Google Cloud.
+
+---
+
+## Nexus Functional Pillars
+
+![Nexus Functional Pillars](../../../assets/architecture/pillars.png)
+
+Nexus SDV addresses four functional pillars:
+
+<div class="nexus-grid">
+  <NexusCard title="In-Vehicle Integration" iconPath={import.meta.env.BASE_URL.replace(/\/+$/, '') + "/assets/vehicle-mobile-icon.svg"}>
+    Standardized interfaces for hardware abstraction and for operating systems such as **AAOS**.
+  </NexusCard>
+  <NexusCard title="Security &amp; Trust" iconPath={import.meta.env.BASE_URL.replace(/\/+$/, '') + "/assets/security-icon.svg"}>
+    Vehicle identities established through a **public key infrastructure (PKI)** with three certificate authorities, mutual TLS (mTLS) during onboarding, and token-based authorization for vehicle connections.
+  </NexusCard>
+
+  <NexusCard title="Telemetry &amp; Data" iconPath={import.meta.env.BASE_URL.replace(/\/+$/, '') + "/assets/cloud-mobile-icon.svg"}>
+    Vehicle telemetry flows to a **Bigtable** time-series store.
+  </NexusCard>
+
+  <NexusCard title="Developer Velocity" iconPath={import.meta.env.BASE_URL.replace(/\/+$/, '') + "/assets/deployment-icon.svg"}>
+    **Infrastructure as code** and bootstrap scripts automate platform deployment.
+  </NexusCard>
+</div>
+
+
+---
+
+## High-Level Architecture
+
+![Nexus High-Level Architecture](../../../assets/architecture/high-level.png)
+
+Nexus SDV separates the vehicle, the connectivity layer and the cloud backend. A vehicle obtains an operational identity, authenticates to the NATS hub and publishes telemetry. The platform stores that telemetry in Bigtable and exposes it through FleetView. The factory issues the vehicle's first identity outside the platform.
+
+### Vehicle
+
+The Python clients include simple, VHAL and VSS simulators; the Go vehicle client also simulates and publishes telemetry. They register using a factory identity and obtain an operational certificate and an access token.
+
+### Nexus Cloud Platform
+
+The cloud backend runs on Google Kubernetes Engine (GKE) Autopilot, with arm64 nodes by default for architectural parity with automotive hardware:
+
+* **Identity management:** the registration server authenticates the vehicle by its factory certificate over mTLS, signs the vehicle's certificate signing request with the registration CA and returns the operational certificate. Keycloak issues OAuth 2.0 access tokens to vehicles that authenticate with their operational certificate.
+* **Messaging:** NATS is the connectivity layer for vehicle-to-cloud interaction. On every connect, the hub delegates authorization to auth-callout, which verifies the token signature and returns subject permissions.
+* **Data path:** the NATS-Bigtable connector subscribes to telemetry subjects and writes readings to Bigtable, and FleetView presents the data in the browser.
+
+Bigtable serves as a schemaless NoSQL sink that stores vehicle data 1:1 in its original signal format — the backend mirrors the vehicle's signals like a virtual ECU, the **Cloud ECU**. Bigtable integrates natively with BigQuery, Looker and Vertex AI for analytics and AI workloads, but the bootstrap does not set up these integrations.
+
+### Factory
+
+The factory is the manufacturer's secured production environment and not part of the Nexus core. It issues the factory certificate that a vehicle presents at registration. With remote PKI, the factory helper issues factory certificates from a Certificate Authority Service pool. With local PKI, the default, a script signs them with a factory CA generated during the bootstrap.
+
+---
+
+## Delivery, Security and Services
+
+Delivery tools, security infrastructure and sample services support work with the platform.
+
+* **Delivery and operation:** Terraform, Helm and Cloud Build provision the platform; operating tools cover preflight checks, certificate status and a test matrix.
+* **Platform security:** a server CA signs the TLS certificates of the platform services, Secret Manager stores their secrets, workload identity scopes service accounts per workload, and the network boundary uses a VPC with private GKE nodes.
+* **Services:** sample services show how to build on Nexus, and the message definitions in `proto/` describe the data exchanged with the platform.
+
+---
+
+## Identity Management and First Telemetry
+
+Onboarding fixes the VIN in the vehicle's certificates, then the vehicle gets its permissions at connect time:
+
+1. The client sends a certificate signing request (CSR) with the common name `VIN:<vin> DEVICE:<device>` to the registration server, over mTLS with its factory certificate.
+2. The registration server returns the operational certificate together with the Keycloak and NATS endpoints, and reports the VIN to the VIN registry.
+3. The client requests an access token from Keycloak with the `client_credentials` grant, over mTLS with its operational certificate.
+4. Keycloak returns the access token.
+5. The client connects to the NATS hub, presenting the token.
+6. The hub forwards the token, together with the TLS client certificate if the connection presented one, to auth-callout.
+7. auth-callout verifies the token signature and returns the connection's subject permissions as a NATS user JWT.
+8. The client publishes telemetry on `telemetry.<vin>`.
+
+The access token itself does **not** carry the VIN — for certificate-bearing connections, the VIN is read from the TLS client certificate that the NATS server verified. The Keycloak token request matches the certificate's subject DN against the realm pattern; whether Keycloak also validates the full chain against the registration CA is not confirmed in the current spec.
+
+---
+
+## Telemetry Path
+
+The connector writes to the `telemetry` table with the row key `<device_id>#<timestamp>`; the column family is `static` or `dynamic`, the column qualifier is the signal name, and values are stored as strings.
+
+Telemetry uses Core NATS subscriptions, not a durable stream, so messages can be lost while the connector is disconnected. Messages that fail processing are logged and dropped — there is no dead-letter queue.
+
+FleetView is the browser interface and reads Bigtable directly, displaying the newest rows first.

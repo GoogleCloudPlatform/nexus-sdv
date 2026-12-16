@@ -1,0 +1,22 @@
+# Copyright (c) 2026 Valtech Mobility, All Rights Reserved.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#         http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+from fastapi import APIRouter
+from trip_analyzer.api.endpoints import schedule, trips, healthcheck
+
+api_router = APIRouter()
+
+api_router.include_router(schedule.router, prefix="/schedule", tags=["Schedule"])
+api_router.include_router(healthcheck.router, prefix="/health", tags=["Health"])
+api_router.include_router(trips.router, prefix="/trips", tags=["Trips"])

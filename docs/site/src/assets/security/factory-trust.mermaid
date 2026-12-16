@@ -1,0 +1,19 @@
+graph TD
+    %% Apex: Die Root of Trust als runder Knoten
+    C((Factory CA))
+    
+    %% Base: Die operativen Partner
+    subgraph Operational_Level [Mutual Trust]
+        direction LR
+        A[Vehicle] <--> B[Nexus SDV]
+    end
+
+    %% Vertrauensbeziehungen zur CA
+    A -- trusts --> C
+    B -- trusts --> C
+
+    %% Styling
+    style A fill:#f8fafc,stroke:#7c3aed,stroke-width:2px
+    style B fill:#f8fafc,stroke:#7c3aed,stroke-width:2px
+    style C fill:#f8fafc,stroke:#7c3aed,stroke-width:3px
+    style Operational_Level fill:none,stroke:#e2e8f0,stroke-dasharray: 5 5

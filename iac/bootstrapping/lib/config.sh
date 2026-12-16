@@ -1,4 +1,18 @@
 #!/bin/bash
+# Copyright (c) 2026 Valtech Mobility, All Rights Reserved.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#         http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 # ==============================================================================
 # Nexus SDV Bootstrapping — Shared Configuration Library
 #
@@ -228,19 +242,19 @@ cleanup_github_variables() {
 
 cleanup_local_files() {
     # Remove locally generated PKI files
-    if [ -d "base-services/registration/pki" ]; then
+    if [ -d "cloud/registration/pki" ]; then
         log_info "Removing generated PKI certificates..."
         # Keep the structure but remove generated certificates
-        find base-services/registration/pki -type f \( -name "*.pem" -o -name "*.srl" -o -name "index.*" -o -name "serial*" -o -name "crlnumber*" \) -delete
+        find cloud/registration/pki -type f \( -name "*.pem" -o -name "*.srl" -o -name "index.*" -o -name "serial*" -o -name "crlnumber*" \) -delete
         log_info "PKI certificates cleaned."
     else
         log_info "No PKI directory found to clean."
     fi
 
     # Remove Python certificates
-    if [ -d "base-services/registration/python/certificates" ]; then
+    if [ -d "cloud/registration/python/certificates" ]; then
         log_info "Removing Python client certificates..."
-        rm -rf base-services/registration/python/certificates
+        rm -rf cloud/registration/python/certificates
         log_info "Python certificates cleaned."
     fi
 

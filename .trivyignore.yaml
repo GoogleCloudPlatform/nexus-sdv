@@ -1,0 +1,31 @@
+# Copyright (c) 2026 Valtech Mobility, All Rights Reserved.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#         http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# Accepted license findings, scoped by path. License scanner support in
+# .trivyignore.yaml is experimental upstream; entries use the license name as
+# the ID. Compound SPDX expressions are listed verbatim because findings carry
+# the full expression string.
+licenses:
+  - id: LGPL-3.0-or-later
+    paths:
+      - "docs/site/package-lock.json"
+    statement: "@img/sharp-libvips-* prebuilt binaries are build-time documentation tooling only (Astro image optimization). libvips is dynamically linked, runs solely in CI/dev machines, and is never distributed in any shipped artifact."
+  - id: "Apache-2.0 AND LGPL-3.0-or-later"
+    paths:
+      - "docs/site/package-lock.json"
+    statement: "@img/sharp-win32-* prebuilt binaries are build-time documentation tooling only (Astro image optimization). libvips is dynamically linked, runs solely in CI/dev machines, and is never distributed in any shipped artifact."
+  - id: "Apache-2.0 AND LGPL-3.0-or-later AND MIT"
+    paths:
+      - "docs/site/package-lock.json"
+    statement: "@img/sharp-wasm32 is build-time documentation tooling only (Astro image optimization). It runs solely in CI/dev machines and is never distributed in any shipped artifact."

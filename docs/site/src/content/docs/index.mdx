@@ -1,0 +1,53 @@
+---
+title: Welcome to Nexus SDV documentation
+description: Nexus SDV official documentation.
+template: splash
+hero:
+  tagline: Nexus SDV is a reference implementation for a connected vehicle platform for the Software Defined Vehicle.
+  image:
+    file: ../../assets/index/logo-hero.png
+  actions:
+    - text: View on GitHub
+      link: https://github.com/GoogleCloudPlatform/nexus-sdv
+      icon: github
+      variant: minimal
+---
+
+import { Card, CardGrid, LinkButton } from '@astrojs/starlight/components';
+import NexusCard from '../../components/NexusCard.astro';
+
+<LinkButton href={import.meta.env.BASE_URL.replace(/\/+$/, '') + "/getting-started/deployment/"} icon="right-arrow" variant="primary">Get Started</LinkButton>
+
+## Core Platform
+
+<div class="nexus-grid">
+
+<NexusCard title="Simple Deployment" iconPath={import.meta.env.BASE_URL.replace(/\/+$/, '') + "/assets/deployment-icon.svg"}>
+  Automated setup on Google Cloud via Terraform. Support for both GitHub Actions and native GCP Cloud Build.
+</NexusCard>
+
+<NexusCard title="Scalable Connectivity" iconPath={import.meta.env.BASE_URL.replace(/\/+$/, '') + "/assets/scalable-icon.svg"}>
+  High-performance messaging via NATS and integrated data sink on BigTable, designed for massive telemetry throughput.
+</NexusCard>
+
+<NexusCard title="Security First" iconPath={import.meta.env.BASE_URL.replace(/\/+$/, '') + "/assets/security-icon.svg"}>
+  End-to-end security through mTLS-backed communication. Covering factory provisioning, OpenID Connect, and registration.
+</NexusCard>
+
+<NexusCard title="Multi-Arch Support" iconPath={import.meta.env.BASE_URL.replace(/\/+$/, '') + "/assets/cloud-icon.svg"}>
+  Cloud-native footprint with support for both AMD64 and ARM64 (v1.1.0+) architectures for rapid SDV prototyping.
+</NexusCard>
+
+</div>
+
+## Latest Release: 1.2.2
+
+<Card title="What's New" >
+  With release 1.2.2 the platform is easier to use, to run and to get to know:
+
+  * **Vehicles on the platform, visible end to end:** Onboard a vehicle without access to the Google Cloud project it connects to, find every issued identity in the Vehicle Registry, and follow the vehicle and its telemetry in FleetView.
+  * **A platform that installs and checks itself:** Bootstrap, verify and tear down an environment entirely from Cloud Build. Each deployment reports its own health as pass, warn and fail counts on a Cloud Monitoring dashboard.
+  * **A guided round trip with a coding agent:** The first version of the [Agent Skills]({import.meta.env.BASE_URL.replace(/\/+$/, "") + "/getting-started/agent-skills/"}) lets an agent install a platform into your project, check its health, send test telemetry through it and read it back.
+
+  Detailed technical notes can be found in the **[Changelog](https://github.com/GoogleCloudPlatform/nexus-sdv/tree/main/docs/changelog.md)**.
+</Card>

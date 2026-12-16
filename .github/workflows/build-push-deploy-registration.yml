@@ -1,3 +1,17 @@
+# Copyright (c) 2026 Valtech Mobility, All Rights Reserved.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#         http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 name: Build, Push and Deploy Registration
 
 on:
@@ -50,7 +64,7 @@ permissions:
 env:
   WORKLOAD_IDENTITY_PROVIDER: "projects/${{ vars.GCP_PROJECT_NUMBER }}/locations/global/workloadIdentityPools/${{ vars.GCP_WORKLOAD_IDENTITY_POOL_ID }}/providers/${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER_ID }}"
   GKE_CLUSTER_NAME: "${{ inputs.environment || 'sandbox' }}-gke"
-  CERT_PATH: "base-services/registration/server/certificates"
+  CERT_PATH: "cloud/registration/server/certificates"
 
 jobs:
   build-deploy:
@@ -103,7 +117,7 @@ jobs:
       - name: Build and Push Registration Server
         uses: docker/build-push-action@v6
         with:
-          file: ./base-services/registration/server/Dockerfile
+          file: ./cloud/registration/server/Dockerfile
           push: true
           platforms: linux/amd64,linux/arm64
           tags: ${{ env.IMAGE_REPO }}/registration-server:${{ github.sha }}
@@ -206,21 +220,21 @@ jobs:
           gcloud secrets versions access latest --secret="REGISTRATION_FACTORY_CA_CERT" --project="${{ vars.GCP_PROJECT_ID }}" > temp-pki/factory-ca-cert.pem
 
           # Copy to PKI directory structure (config files from git, certs/keys from Secret Manager)
-          mkdir -p base-services/registration/pki/server-ca
-          mkdir -p base-services/registration/pki/registration-ca
-          mkdir -p base-services/registration/pki/factory-ca
+          mkdir -p cloud/registration/pki/server-ca
+          mkdir -p cloud/registration/pki/registration-ca
+          mkdir -p cloud/registration/pki/factory-ca
 
-          cp temp-pki/server-ca-cert.pem base-services/registration/pki/server-ca/ca.crt.pem
-          cp temp-pki/server-ca-key.pem base-services/registration/pki/server-ca/ca.key.pem
-          cp temp-pki/registration-ca-cert.pem base-services/registration/pki/registration-ca/ca.crt.pem
-          cp temp-pki/registration-ca-key.pem base-services/registration/pki/registration-ca/ca.key.pem
-          cp temp-pki/factory-ca-cert.pem base-services/registration/pki/factory-ca/ca.crt.pem
+          cp temp-pki/server-ca-cert.pem cloud/registration/pki/server-ca/ca.crt.pem
+          cp temp-pki/server-ca-key.pem cloud/registration/pki/server-ca/ca.key.pem
+          cp temp-pki/registration-ca-cert.pem cloud/registration/pki/registration-ca/ca.crt.pem
+          cp temp-pki/registration-ca-key.pem cloud/registration/pki/registration-ca/ca.key.pem
+          cp temp-pki/factory-ca-cert.pem cloud/registration/pki/factory-ca/ca.crt.pem
 
           echo "✓ CA certificates downloaded and placed in PKI structure"
 
       - name: Generate Certificates via Local OpenSSL (Local Only)
         if: ${{ inputs.pki_strategy == 'local' }}
-        working-directory: base-services/registration/pki
+        working-directory: cloud/registration/pki
         run: |
           IP="${{ steps.get_ip.outputs.ip }}"
           echo "Generating certificate for IP: $IP"
@@ -278,11 +292,11 @@ jobs:
               --project="${{ vars.GCP_PROJECT_ID }}"
           }
 
-          add_secret_version "REGISTRATION_SERVER_TLS_CERT" "base-services/registration/pki/server-ca/registration/registration.crt.pem"
-          add_secret_version "REGISTRATION_SERVER_TLS_KEY" "base-services/registration/pki/server-ca/registration/registration.key.pem"
-          add_secret_version "REGISTRATION_CA_CERT" "base-services/registration/pki/registration-ca/ca.crt.pem"
-          add_secret_version "REGISTRATION_CA_KEY" "base-services/registration/pki/registration-ca/ca.key.pem"
-          add_secret_version "REGISTRATION_FACTORY_CA_CERT" "base-services/registration/pki/factory-ca/ca.crt.pem"
+          add_secret_version "REGISTRATION_SERVER_TLS_CERT" "cloud/registration/pki/server-ca/registration/registration.crt.pem"
+          add_secret_version "REGISTRATION_SERVER_TLS_KEY" "cloud/registration/pki/server-ca/registration/registration.key.pem"
+          add_secret_version "REGISTRATION_CA_CERT" "cloud/registration/pki/registration-ca/ca.crt.pem"
+          add_secret_version "REGISTRATION_CA_KEY" "cloud/registration/pki/registration-ca/ca.key.pem"
+          add_secret_version "REGISTRATION_FACTORY_CA_CERT" "cloud/registration/pki/factory-ca/ca.crt.pem"
 
           echo "✓ Certificates uploaded successfully"
 

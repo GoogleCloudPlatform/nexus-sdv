@@ -46,6 +46,10 @@ We plan to continuously develop and maintain this project to provide you with mo
 
 For a detailed record of changes, including new features, improvements, and version history, please refer to our **[Changelog](docs/changelog.md)**.
 
+## Security
+
+To report a vulnerability, follow the **[Security Policy](SECURITY.md)**. It also lists the reference deployment defaults to review before a platform carries production traffic.
+
 ## Disclaimer
 
 This is not an officially supported Google product. This project is not
