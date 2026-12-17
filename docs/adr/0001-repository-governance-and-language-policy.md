@@ -44,7 +44,7 @@ Consolidate active development, PR review, quality gates, and as-built docs onto
 - `samples/`: reference workloads and host simulators (`trip-analyzer/`, `simulators/`, `rust-client-server/`), retiring `iot-client/`, `data-converter/`, `devices/`, and `data-api-sampler/`.
 - `iac/`: Terraform, Helm/`helmfile.d`, Cloud Build pipelines, and scripts (`bootstrapping/`, `operating/`).
 - `docs/`: as-built `ARCHITECTURE.md`, `OPERATIONS.md`, contributor/security policies, and `docs/adr/`.
-- `.agents/plugins/` and `.github/`: portable agent skills, `CODEOWNERS`, and PR templates. `.github/` holds no workflows: CI and CD (lint, test, license checks, build, deployment) run in Cloud Build (`iac/cloudbuild/`).
+- `.agents/plugins/` and `.github/`: portable agent skills, `CODEOWNERS`, and PR templates. `.github/` holds no workflows: the official CI, CD and releases run in Cloud Build (`iac/cloudbuild/`). A contributor can maintain own GitHub workflows in a fork.
 
 Governance rules:
 
