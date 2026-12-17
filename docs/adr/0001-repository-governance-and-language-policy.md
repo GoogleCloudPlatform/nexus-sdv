@@ -44,12 +44,12 @@ Consolidate active development, PR review, quality gates, and as-built docs onto
 - `samples/`: reference workloads and host simulators (`trip-analyzer/`, `simulators/`, `rust-client-server/`), retiring `iot-client/`, `data-converter/`, `devices/`, and `data-api-sampler/`.
 - `iac/`: Terraform, Helm/`helmfile.d`, Cloud Build pipelines, and scripts (`bootstrapping/`, `operating/`).
 - `docs/`: as-built `ARCHITECTURE.md`, `OPERATIONS.md`, contributor/security policies, and `docs/adr/`.
-- `.agents/plugins/` and `.github/`: portable agent skills, `CODEOWNERS`, PR templates, and CI checks.
+- `.agents/plugins/` and `.github/`: portable agent skills, `CODEOWNERS`, and PR templates. `.github/` holds no workflows: the official CI, CD and releases run in Cloud Build (`iac/cloudbuild/`). A contributor can maintain own GitHub workflows in a fork.
 
 Governance rules:
 
-1. **Phase-gated donor graduation:** Freeze `event-horizon-experience` read-only (never bulk-merged) and retire parity-sync scripts. Capabilities graduate onto protected `main` via single-purpose PRs (~300-500 LOC) linked to a feature, fix, or refactor using Squash & Merge and Conventional Commits (`release-please` SemVer). Embargoed work stages in an isolated private mirror or Copybara export and lands on `main` through the same PR checks once cleared.
-2. **Rust + Go language policy:** Use **Rust** for onboard crates (`sdv/` or `aaos/`), `sdk/rust/`, and `samples/` (keeping existing Rust `cloud/` services `registration` and `factory-helper`). Allow **Go** only for cloud services in `cloud/` (`auth-callout`, `vin-registry`, `data-api`) tied to NATS hooks and GCP Go SDKs. Limit **TypeScript** to `cloud/fleet-ui/` and `iac/` to HCL, YAML, and Bash. Keep Python simulators/services only as temporary smoke tests until ported to Rust. External systems integrating over `proto/` wire contracts remain language-agnostic.
+1. **Phase-gated donor graduation:** Freeze the donor branches `event-horizon-experience` and `vm-main-snapshot-2026-12-16` (the former development state of Valtech Mobility) read-only (never bulk-merged) and retire parity-sync scripts. Capabilities graduate onto protected `main` via single-purpose PRs (~1000 LOC; the Phase 1 layout migration is exempt) linked to a feature, fix, or refactor using Squash & Merge and Conventional Commits (`release-please` SemVer). The squash commit message follows Conventional Commits v1.0.0, and its type sets the SemVer increment that `release-please` computes: `fix` gives a patch, `feat` a minor, and `!` or `BREAKING CHANGE` a major version. Embargoed work stages in an isolated private mirror or Copybara export and lands on `main` through the same PR checks once cleared.
+2. **Rust + Go language policy:** Use **Rust** for onboard crates (`sdv/` or `aaos/`), `sdk/rust/`, and `samples/` (keeping existing Rust `cloud/` services `registration` and `factory-helper`). Allow **Go** only for cloud services in `cloud/` (`auth-callout`, `vin-registry`, `data-api`) tied to NATS hooks and GCP Go SDKs. Limit **TypeScript** to `cloud/fleet-ui/` and `iac/` to HCL, YAML, and Bash, plus the Go and Python test clients in `iac/operating/clients/` that operate and test a platform. Keep Python simulators/services only as temporary smoke tests until ported to Rust. External systems integrating over `proto/` wire contracts remain language-agnostic.
 3. **Documentation and vendor-neutral agent support:** Update `docs/` in the same PR as code changes and publish `docs.nexus-sdv.io` via CI following C4 architecture guidelines. Remove `CLAUDE.md` and scratch plans; replace root `AGENTS.md` with a ~30-line, vendor-neutral file listing build/test/lint commands and linking to `docs/` and `.agents/plugins/nexus-sdv/skills/`.
 
 **Pros**
@@ -61,7 +61,7 @@ Governance rules:
 
 **Cons**
 
-- Splitting `event-horizon-experience` into ~300-500 LOC ADR-gated PRs takes more upfront planning than a single merge.
+- Splitting the donor branches into ~1000 LOC ADR-gated PRs takes more upfront planning than a single merge.
 - Porting temporary Python samples and services to Rust adds migration work once `sdk/rust/` lands.
 
 ### 2. Same Monorepo and Graduation Model with Rust Onboard and Polyglot Cloud / Samples
@@ -85,12 +85,12 @@ Adopt the same domain-partitioned monorepo layout, donor-branch graduation rules
   - Maintainer review, CVE patching, and CI drop to Rust and Go plus TypeScript for `cloud/fleet-ui/`.
   - Contributors and AI agents read the same documentation in `docs/`.
 - **Negative / Trade-offs:**
-  - Donor-branch features remain off `main` until ADR-0002..0006 and ~300-500 LOC PR slices merge.
+  - Donor-branch features remain off `main` until ADR-0002..0006 and ~1000 LOC PR slices merge.
 - **Risks and Mitigations:**
-  - **Risk:** Divergence between frozen `event-horizon-experience` and restructured `main` adds friction during Phase 2-3 graduation.
-    **Mitigation:** Lock Phase 1 directories now, decide `sdv/` vs. `aaos/{core,sdv,ivi}` in ADR-0003 before Phase 2, and treat `event-horizon-experience` as a read-only reference rather than rebasing it.
+  - **Risk:** Divergence between the frozen donor branches and restructured `main` adds friction during Phase 2-3 graduation.
+    **Mitigation:** Lock Phase 1 directories now, decide `sdv/` vs. `aaos/{core,sdv,ivi}` in ADR-0003 before Phase 2, and treat the donor branches as read-only references rather than rebasing them.
   - **Risk:** Co-locating Android Soong (`sdv/` or `aaos/`) and GKE (`cloud/`, `iac/`) code slows PR checks if all jobs run on every change.
-    **Mitigation:** Filter lint, test, and build jobs by top-level path, running full cross-domain checks when `proto/` changes.
+    **Mitigation:** Filter the Cloud Build triggers for lint, test, and build by top-level path, running full cross-domain checks when `proto/` changes.
 
 ## References
 
